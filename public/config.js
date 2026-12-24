@@ -1,4 +1,4 @@
-// Everything that changes at launch lives here.
+// Everything that changes at launch, and after it, lives here.
 const SITE = {
   contract: '',   // $JAIL address on Base. Empty: the Copy CA button says "soon".
   buy: '',        // https://... the $JAIL page on crimepad. Empty: the Buy button says "soon".
@@ -6,4 +6,8 @@ const SITE = {
   x: '',          // https://x.com/... jailcat's own account (hidden while empty)
   telegram: '',   // https://t.me/... (hidden while empty)
   crimepad: 'https://x.com/crimepadwtf',
+
+  // One bar of his cell per milestone, in order. While the list is empty the cell shows five blank bars.
+  milestones: [],      // e.g. ['$250K', '$1M', '$5M']
+  milestonesHit: 0,    // how many have been reached. Those bars are already gone when the page opens.
 };

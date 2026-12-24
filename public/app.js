@@ -170,10 +170,60 @@ function tick(){ const d = new Date(); all('.clock').forEach(c => c.innerHTML = 
 tick(); setInterval(tick, 1000);
 const wallWatch = new ResizeObserver(buildWall); wallWatch.observe(night); document.fonts?.ready.then(buildWall);
 
+/* ---------- free jail cat: ten sacks of supply, nine of them inside with him ---------- */
+const caps = Array.isArray(SITE.milestones) ? SITE.milestones.map(String) : [], bars = caps.length || 5, real = clamp(0, SITE.milestonesHit | 0, bars), cell = $('cell'), art = $('cellart');
+const SACK = 'M-64 0C-98-36-84-96-34-116H34C84-96 98-36 64 0Q0 12-64 0Z', KNOT = 'M-28-116Q-50-152-20-160Q-8-142 1-160Q12-142 24-160Q50-150 28-116Z';
+const sackArt = `<path d="${KNOT}${SACK}" fill="#f6f1e4" stroke="#050505" stroke-width="10" stroke-linejoin="round"/><path d="M-36-126H36V-106H-36Z" fill="#fdc90b" stroke="#050505" stroke-width="8" stroke-linejoin="round"/><path d="M-20-126h14l-10 20h-14zM8-126h14l-10 20h-14z" fill="#050505"/><text y="-38" font-size="46">10%</text>`;
+const pawArt = (i, x, y, k) => { const b = ART.hands[i].b; return `<g transform="translate(${x} ${y}) scale(${k}) translate(${-(b[0] + b[2]) / 2} ${-(b[1] + b[3]) / 2})">${p(ART.hands[i].k, 'k')}${p(ART.hands[i].f, 'f')}</g>`; };
+const INSIDE = [[527,-96],[795,0],[262,0],[940,0],[116,0],[868,-124],[190,-124],[940,-246],[114,-246]]; // the first is in his arms and leaves last; the rest go from the top of the pile
+let step = 0, lay = null, moving = 0;
+function plan(){ // where everything stands, wide and on a phone
+  const small = innerWidth < 781, k = small ? .775 : 1, cx = small ? 6 : 30, floor = small ? 566 : 752, H = small ? 1130 : 800, ox = small ? 236 : 1364, of = small ? 1092 : 752, gap = small ? 126 : 121, out = [];
+  for (const [n, r] of [[4, 0], [3, 1], [2, 2], [1, 3]]) for (let i = 0; i < n; i++) out.push([ox + (i - (n - 1) / 2) * gap, of - r * 112]);
+  return {small, k, cx, floor, W: small ? 830 : 1600, H, out, jar: small ? [688, 1092, .92] : [1480, 214, .8], shelf: !small, top: small ? 26 : 34, right: cx + 1054 * k};
+}
+const spotFor = i => i < 9 - gone(step) ? [lay.cx + INSIDE[i][0] * lay.k, lay.floor + INSIDE[i][1] * lay.k, lay.k] : [...lay.out[9 - i], .8];
+const gone = n => n >= bars ? 9 : Math.floor(9 * n / bars);
+const at3 = ([x, y, k]) => `translate(${x}px,${y}px) scale(${k})`;
+function drawCell(){
+  lay = plan(); const {cx, k, floor, top, right, W, H, jar, small} = lay, w = right - cx, gapX = w / (bars + 1), coins = [];
+  for (let i = 0; i < bars; i++) coins.push(`<g class="coin" transform="translate(${[-34, 32, -4, -38, 36, 2, -30, 34][i % 8]} ${-30 - Math.floor(i / 2) * 32})"><circle r="27" fill="#d9d5f7" stroke="#050505" stroke-width="7"/><path d="M0-17L10 1L0 7L-10 1ZM-9 6L0 12L9 6L0 18Z" fill="#050505"/></g>`);
+  art.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  art.innerHTML = `<path d="M${cx - 18} ${top - 16}H${right + 20}V${floor + 34}H${cx - 16}Z" fill="#a8a2a0" stroke="#050505" stroke-width="12" stroke-linejoin="round"/><path d="M${cx + 14} ${top + 18}L${right - 12} ${top + 14}V${floor + 4}H${cx + 12}Z" fill="#17140f" stroke="#050505" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M${cx + w * .36} ${top + 60 * k}h${w * .26}v${104 * k}h${-w * .26}z" fill="#fdc90b" stroke="#050505" stroke-width="9"/><path d="M${cx + w * .425} ${top + 60 * k}v${104 * k}M${cx + w * .49} ${top + 60 * k}v${104 * k}M${cx + w * .555} ${top + 60 * k}v${104 * k}" stroke="#050505" stroke-width="13"/>
+    ${small ? `<path d="M0 ${H - 34}H${W}" stroke="#050505" stroke-width="10" stroke-linecap="round"/>` : `<path d="M${right + 20} ${floor + 4}H${W}M1364 214H1596" stroke="#050505" stroke-width="11" stroke-linecap="round"/>`}
+    <g id="backs"></g><g id="him"><g transform="translate(${cx + 527 * k} ${floor + 4}) scale(${.5 * k}) translate(-1015 -1690)">${cat(.9)}</g></g><g id="front"></g>
+    <g id="held">${pawArt(1, cx + 453 * k, floor - 150 * k, .5 * k)}${pawArt(0, cx + 601 * k, floor - 150 * k, .5 * k)}</g><g id="barsg"></g>
+    <g transform="translate(${jar[0]} ${jar[1]}) scale(${jar[2]})"><path d="M-84 0V-150Q-84-176-60-182V-200H60V-182Q84-176 84-150V0Z" fill="#fff" fill-opacity=".5" stroke="#050505" stroke-width="11" stroke-linejoin="round"/><g id="coins">${coins.join('')}</g><path d="M-84-158H84V-110H-84Z" fill="#050505"/><text y="-122" font-size="40" style="fill:#fdc90b">devs</text></g>`;
+  $('barsg').innerHTML = Array.from({length: bars}, (_, i) => { const x = cx + gapX * (i + 1), mid = (top + floor) / 2 + (i % 2 ? 40 : -30), t = caps[i] ? `<g transform="translate(${x} ${top + 120 * k}) rotate(${i % 2 ? 5 : -6})"><path d="M-66-30H66V32H-66Z" fill="#f6f1e4" stroke="#050505" stroke-width="8" stroke-linejoin="round"/><text y="13" font-size="34"></text></g>` : '', q = 21 * Math.max(k, .82);
+    const half = (y0, y1) => `<path d="M${x - q} ${y0}H${x + q}V${y1}H${x - q}Z" fill="#a8a2a0" stroke="#050505" stroke-width="10" stroke-linejoin="round"/><path d="M${x - q * .4} ${y0 + 14}V${y1 - 14}" stroke="#d4cfcc" stroke-width="7"/>`;
+    return `<g class="rod"><g>${half(top - 2, mid)}${t}</g><g>${half(mid, floor + 18)}</g><g>${half(top - 2, floor + 18)}${t}</g></g>`; }).join('');
+  all('.rod').forEach((g, i) => all('text', g).forEach(t => t.textContent = caps[i]));
+  for (let i = 0; i < 10; i++){ const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.classList.add('sack'); g.innerHTML = sackArt; (i === 0 ? $('front') : $('backs')).append(g); }
+  cellEyes.splice(0, 9, ...pupils('#him')); setCell(false); gaze(cellEyes, look);
+}
+const cellEyes = [];
+function setCell(move){
+  const free = step >= bars, sacks = [...all('#front .sack'), ...all('#backs .sack')], hop = (e, from, to, up, ms, wait = 0) => { if (move && !still) e.animate([{transform: from}, {transform: to.replace(/,(-?[\d.]+)px\)/, (_, y) => `,${y - up}px)`), offset: .55}, {transform: to}], {duration: ms, delay: wait, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'backwards'}); };
+  sacks.forEach((g, i) => { const to = at3(spotFor(i)), was = g.style.transform; if (was === to) return; g.style.transform = to; if (was) hop(g, was, to, 170, 620, 260 + (i % 3) * 110); });
+  all('.rod').forEach((g, i) => { const off = i < step; if (off === (g.dataset.off === '1')) return; g.dataset.off = off ? '1' : ''; const [a, b, whole] = g.children; whole.style.display = off ? 'none' : '';
+    if (off && move && !still){ const o = {duration: 520, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards'}; a.animate([{transform: 'none'}, {transform: 'translateY(-120%)', opacity: 1, offset: .8}, {transform: 'translateY(-140%)', opacity: 0}], o); b.style.transformBox = 'fill-box'; b.style.transformOrigin = '50% 100%'; b.animate([{transform: 'none'}, {transform: 'rotate(78deg)', opacity: 1, offset: .75}, {transform: 'rotate(96deg) translateY(60px)', opacity: 0}], o); }
+    else { for (const e of [a, b]) e.getAnimations().forEach(n => n.cancel()); a.style.display = b.style.display = off && !move ? 'none' : ''; }
+    if (off && still) a.style.display = b.style.display = 'none'; });
+  all('.coin').forEach((c, i) => { const on = i < step, was = c.style.display !== 'none'; c.style.display = on ? '' : 'none'; if (on && !was && move && !still) c.animate([{translate: '0 -230px'}, {translate: '0 0', offset: .7}, {translate: '0 -16px', offset: .85}, {translate: '0 0'}], {duration: 560, delay: 240, fill: 'backwards', easing: 'ease-in'}); });
+  const him = $('him'), way = free ? `translate(${lay.small ? 0 : 40}px,${lay.small ? 74 : 40}px) scale(${lay.small ? 1.04 : 1.06})` : 'translate(0px,0px) scale(1)', was = him.style.transform; him.style.transformOrigin = `${lay.cx + 527 * lay.k}px ${lay.floor}px`; him.style.transform = way; if (was && was !== way) hop(him, was, way, 150, 640, 420);
+  him.classList.toggle('talking', free); $('held').style.display = free ? 'none' : '';
+  $('hit').textContent = free ? 'Lock him back up' : step ? 'Hit the next one' : 'Hit a milestone';
+  const left = bars - step; $('count2').textContent = free ? 'He’s out. That’s the whole plan.' : step === real && !step ? 'Try it and see what a milestone does.' : `${left} ${left === 1 ? 'bar' : 'bars'} to go.`;
+}
+step = real; if (caps.length) $('fine').textContent = 'Each tag on the bars is a market cap. Read the contract before you buy.';
+$('hit').onclick = () => { const up = step < bars; step = up ? step + 1 : real === bars ? 0 : real; if (up) replay(cell, 'clang'); setCell(true); };
+let cellW = 0; const cellWatch = new ResizeObserver(() => { const small = innerWidth < 781; if (!lay || lay.small !== small) drawCell(); }); cellWatch.observe(cell);
+
 /* ---------- under the lamp ---------- */
 $('lamp').innerHTML = `<ellipse class="spill" cy="1452" rx="640" ry="88" fill="#a37d0c"/>
   <g class="swing"><path fill="#4a390a" d="M-110 60L-590 1450Q0 1536 590 1450L110 60z"/><path fill="#7d610c" d="M-60 60L-350 1476Q0 1512 350 1476L60 60z"/><path stroke="#5a5040" stroke-width="9" d="M0-900V-60"/><path fill="#fff3b8" d="M-62 50a62 44 0 0 0 124 0z"/><path fill="#fdc90b" stroke="#050505" stroke-width="10" stroke-linejoin="round" d="M-34-78H34L48-34C116-20 158 14 172 62H-172C-158 14-116-20-48-34z"/></g>`;
-const LINES = ['lawyer.', 'what salmon.', 'i was home all night. i don’t have a home.', 'the tape is medical.', 'ask the goose.', 'meow is not a confession.'];
+const LINES = ['lawyer.', 'i’m 90% innocent.', 'what salmon.', 'i was home all night. i don’t have a home.', 'the tape is medical.', 'ask the goose.', 'meow is not a confession.'];
 let said = 0, hush;
 $('talk').onclick = () => {
   const b = $('bubble'); b.textContent = LINES[said++ % LINES.length]; replay(b, 'on'); b.parentNode.classList.add('talking');
@@ -250,7 +300,7 @@ const yardWatch = new ResizeObserver(buildYard); yardWatch.observe(yard);
 const onScreen = new Set(), watcher = new IntersectionObserver(es => es.forEach(e => onScreen[e.isIntersecting ? 'add' : 'delete'](e.target))); watcher.observe(wall); watcher.observe(yard);
 const slowEyes = [...pupils('.model'), ...pupils('#film'), ...pupils('.face')], tapes = all('.tape');
 let queued = false;
-function rest(){ queued = false; gaze(slowEyes, look); if (!still) tapes.forEach((s, i) => { const y = s.parentNode.getBoundingClientRect().top; s.style.transform = `translateX(${(clamp(-1, y / innerHeight, 1) * (i % 2 ? -1 : 1) * 7).toFixed(2)}vw)`; }); }
+function rest(){ queued = false; gaze(slowEyes, look); gaze(cellEyes, look); if (!still) tapes.forEach((s, i) => { const y = s.parentNode.getBoundingClientRect().top; s.style.transform = `translateX(${(clamp(-1, y / innerHeight, 1) * (i % 2 ? -1 : 1) * 7).toFixed(2)}vw)`; }); }
 const ask = () => { if (!queued){ queued = true; requestAnimationFrame(rest); } };
 const seen = e => { look.x = e.clientX; look.y = e.clientY; look.t = Date.now(); look.on = e.target.closest?.('.wall') ? 'wall' : e.target.closest?.('.yard') ? 'yard' : ''; ask(); };
 for (const n of ['pointermove', 'pointerdown']) addEventListener(n, seen, {passive: true});
@@ -266,7 +316,7 @@ else {
 /* ---------- mugshots ---------- */
 const WALLS = [['Crimepad gold','#12110f'],['Pale yellow','#f3eca0'],['Brick','#e6dcda'],['White','#ffffff'],['Salmon','#f59a83'],['Tape yellow','#fdc90b']];
 const FITS = ['Own fur','County orange','Stripes'];
-const CHARGES = ['grand theft salmon','loitering with whiskers','knocked it off the table','breaking, entering, napping','impersonating a smaller cat','aggravated purring','bit the hand that fed him','3 a.m. zoomies, repeat offender','tampering with a cardboard box','bought the top, twice','resisting a bath','staring at a wall, menacingly'];
+const CHARGES = ['holding 90% of the supply','grand theft salmon','loitering with whiskers','knocked it off the table','breaking, entering, napping','impersonating a smaller cat','aggravated purring','bit the hand that fed him','3 a.m. zoomies, repeat offender','tampering with a cardboard box','bought the top, twice','resisting a bath','staring at a wall, menacingly'];
 $('walls').innerHTML = WALLS.map(([n, c], i) => `<span class="pick sw" style="--c:${c}"><input type="radio" name="wall" id="w${i}" value="${i}" ${i ? '' : 'checked'}><label for="w${i}">${n}</label></span>`).join('');
 $('fits').innerHTML = FITS.map((n, i) => `<span class="pick"><input type="radio" name="fit" id="f${i}" value="${i}" ${i ? '' : 'checked'}><label for="f${i}">${n}</label></span>`).join('');
 const cv = $('shot'), g = cv.getContext('2d'), P2 = {}, path = d => P2[d] ??= new Path2D(d), fill = (d, c) => { g.fillStyle = INK[c] || c; g.fill(path(d)); };

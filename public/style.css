@@ -49,9 +49,9 @@ i{pointer-events:none}
 .scrawl{position:absolute;visibility:hidden;color:#97301f;font-weight:700;line-height:1;white-space:nowrap}
 .lit .scrawl{visibility:visible}
 .scrawl path{fill:none;stroke:#54493f;stroke-width:5;stroke-linecap:round}
-.s1{left:5%;top:15%;font-size:clamp(22px,2.4vw,36px);transform:rotate(-3deg)}
+.s1{left:5%;top:12.5%;font-size:clamp(18px,1.9vw,28px);transform:rotate(-3deg)}
 .s2{left:88%;top:27%;font-size:clamp(18px,1.7vw,26px);transform:rotate(7deg)}
-.s3{left:42%;top:17%;width:130px}
+.s3{left:37%;top:73%;width:130px}
 .night nav{position:relative;align-self:flex-end;display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.4vw,32px);padding:14px 0 4px}
 nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
 nav a:hover{text-decoration:underline}
@@ -67,7 +67,9 @@ nav span{display:contents}
 .lit [data-cam-to]{text-decoration-color:var(--ink)!important}
 .clock{font-variant-numeric:tabular-nums}.clock b{font-weight:500}
 .hero{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(12px,3vw,48px);width:100%;max-width:1400px;margin:0 auto}
-h1{grid-area:2/1}h1 img{width:100%;height:auto}
+h1{grid-area:2/1;position:relative;margin:0}h1 img{width:100%;height:auto}
+.spray{position:relative;z-index:1;display:block;width:max-content;margin:0 0 -.3em .5em;font-weight:800;font-size:clamp(62px,8.2vw,128px);line-height:.86;letter-spacing:-.02em;color:#ff4b36;transform:rotate(-7deg);transform-origin:0 100%}
+.lit .spray{color:#c22a18}
 .pitch{grid-area:3/1;padding:clamp(10px,2vw,26px) 0 0 2%;display:grid;gap:18px;justify-items:start}
 .pitch>p:first-child{font-size:clamp(19px,1.9vw,25px);line-height:1.35;max-width:24em;font-weight:700;text-wrap:balance}
 .on{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:clamp(18px,1.6vw,22px);font-weight:700;text-decoration:none}
@@ -124,6 +126,22 @@ h1{grid-area:2/1}h1 img{width:100%;height:auto}
 @keyframes pull{from{translate:-130vw 0}}
 .lid{transform-box:fill-box;transform:translateY(-102%);animation:blink 5.6s infinite}
 @keyframes blink{0%,95%,100%{transform:translateY(-102%)}97%,98%{transform:none}}
+
+/* free jail cat: the cell, the supply and the way out */
+.free{position:relative;background:var(--grain),var(--y);color:var(--ink);padding:clamp(84px,8.5vw,140px) var(--wide) clamp(48px,6vw,88px);overflow:clip}
+.free :focus-visible{outline-color:var(--ink)}
+.free h2{font-size:clamp(64px,13.6vw,196px);line-height:.84;letter-spacing:-.045em;white-space:nowrap;margin-left:-.03em}
+.cell{margin:clamp(18px,2.4vw,36px) 0 0}
+.cell svg{width:100%;height:auto;overflow:visible}
+.cell text{font-family:"Shantell Sans",sans-serif;font-weight:800;text-anchor:middle;fill:var(--ink)}
+.cell.clang svg{animation:clang .34s linear}
+@keyframes clang{20%{transform:translate(-6px,3px)}45%{transform:translate(6px,-3px)}70%{transform:translate(-3px,2px)}}
+.terms{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px clamp(24px,5vw,72px);margin-top:clamp(22px,2.6vw,36px);align-items:start}
+.act{display:grid;gap:12px;justify-items:start}
+.act p{font-weight:700;font-size:19px}
+.act .btn{min-height:64px;font-size:22px;padding-inline:30px}
+.deal{display:grid;gap:14px;font-size:20px;line-height:1.45;font-weight:700;max-width:34em}
+.deal .fine{font-size:16px;font-weight:500}
 
 /* under the lamp */
 .silent{position:relative;background:#0c0b09;overflow:clip;display:grid;grid-template:1fr auto/minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(16px,2vw,32px);padding:clamp(150px,13vw,200px) var(--wide) clamp(48px,6vw,88px)}
@@ -242,14 +260,17 @@ footer{position:relative;background:#0a0907;overflow:clip;padding-top:clamp(56px
 @media(min-width:781px) and (max-width:1080px){.subject{width:min(38vw,46svh)}.night{min-height:min(100svh,820px)}}
 @media(max-width:780px){
   .night{min-height:0}
-  .night nav{align-self:center;justify-content:center;gap:0 clamp(12px,4vw,26px);padding-top:4px}
+  .night nav{align-self:center;justify-content:center;gap:0 clamp(10px,3vw,26px);font-size:16px;padding-top:4px}
   .cams{margin-right:0}.clock b{display:none}
   .hero{grid-template:auto auto auto/minmax(0,1fr);padding-bottom:22px}
-  h1{grid-area:1/1;max-width:min(520px,78vw);width:100%;justify-self:center}
+  h1{grid-area:1/1;max-width:min(500px,72vw);width:100%;justify-self:center}
   .room{grid-area:2/1}
   .subject{width:min(47vw,38svh,300px);min-width:150px;margin-top:44px}
   .hole{width:104%;left:-2%}
   .pitch{grid-area:3/1;padding:18px 0 0;gap:14px}
+  .spray{font-size:clamp(54px,17vw,110px);margin-left:.1em}
+  .free h2{white-space:normal;font-size:clamp(70px,24.5vw,190px);max-width:4.4em}
+  .terms{grid-template-columns:minmax(0,1fr)}.deal{font-size:18px}
   .s1,.s2{display:none}.s3{left:3%;top:43%;width:74px}
   .silent{padding-top:88px}
   .scene{height:clamp(390px,100vw,540px)}

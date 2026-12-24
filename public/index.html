@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <title>jailcat</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A cat in a ski mask, held overnight on suspicion of everything. $JAIL is launching on crimepad, on Base.">
+<meta name="description" content="Jail cat got locked up with 90% of the supply. Every milestone gets him closer to the door. $JAIL is launching on crimepad, on Base.">
 <meta name="theme-color" content="#12110f">
-<meta property="og:title" content="jailcat, $JAIL">
-<meta property="og:description" content="A cat in a ski mask, held overnight on suspicion of everything. Launching on crimepad, on Base.">
+<meta property="og:title" content="Free jail cat">
+<meta property="og:description" content="He got locked up with 90% of the $JAIL supply. Every milestone gets him closer to the door. Launching on crimepad, on Base.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="__SITE_URL__/">
 <meta property="og:image" content="__SITE_URL__/art/card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="jailcat in a police line-up, caught in a searchlight">
+<meta property="og:image:alt" content="Free jailcat: the cat in a police line-up, caught in a searchlight">
 <link rel="canonical" href="__SITE_URL__/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="art/icon.svg" type="image/svg+xml">
@@ -40,10 +40,10 @@
     <span class="scrawl s2" aria-hidden="true">goose did it</span>
     <svg class="scrawl s3" viewBox="0 0 190 70" aria-hidden="true"><path d="M8 8L14 62M26 6L30 62M44 9L46 63M62 6L63 61M2 52L74 18M104 8L108 61M122 6L124 62M140 9L143 60M158 6L160 61M96 50L170 20"/></svg>
     <nav data-gap aria-label="Main">
+      <a href="#free">Free him</a>
       <a href="#witness">Witness</a>
       <a href="#mugshot">Mugshots</a>
       <a href="#evidence">Evidence</a>
-      <a href="#escape">Launch</a>
       <span data-links></span>
     </nav>
     <div class="hud">
@@ -52,7 +52,7 @@
       <time class="clock" data-gap></time>
     </div>
     <div class="hero">
-      <h1 data-gap><img src="art/jailcat-wordmark.svg" alt="jailcat" width="1980" height="720"></h1>
+      <h1 data-gap><span class="spray">free</span> <img src="art/jailcat-wordmark.svg" alt="jailcat" width="1980" height="720"></h1>
       <div class="room">
         <button class="subject" aria-label="Poke the suspect"><svg data-art="subject"></svg>
           <span class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="tag"></b></span></button>
@@ -60,7 +60,7 @@
         <button class="hole" aria-label="Rattle the bars"><svg data-art="hole"></svg></button>
       </div>
       <div class="pitch" data-gap>
-        <p>A cat in a ski mask, held overnight on suspicion of everything.</p>
+        <p>He got locked up with 90% of the supply. Let’s get him out.</p>
         <div class="row">
           <button class="btn" data-ca>Copy CA</button>
           <a class="btn alt" data-buy>Buy $JAIL</a>
@@ -77,6 +77,22 @@
 </header>
 
 <main>
+<section class="free" id="free">
+  <h2>Free jail cat.</h2>
+  <div class="cell" id="cell"><svg id="cellart" role="img" aria-label="jailcat in a cell with nine of ten sacks of the supply. The tenth sack is outside, next to a jar for the devs."></svg></div>
+  <div class="terms">
+    <div class="act">
+      <button class="btn dark" id="hit">Hit a milestone</button>
+      <p id="count2" role="status"></p>
+    </div>
+    <div class="deal">
+      <p>90% of the $JAIL supply is locked up with him. The contract lets it out in steps, at market caps set in advance. Every step takes out a bar.</p>
+      <p>Devs get paid in WETH at each step, instead of selling their bags by hand.</p>
+      <p class="fine" id="fine">This is the proposed contract. The milestones go up here once they’re final.</p>
+    </div>
+  </div>
+</section>
+
 <section class="silent" id="cat">
   <h2>He has the right to remain silent.</h2>
   <div class="stage">
@@ -106,7 +122,7 @@
     <input id="name" maxlength="16" value="jailcat" autocomplete="off" spellcheck="false">
     <label for="charge">Charge</label>
     <div class="join">
-      <input id="charge" maxlength="34" value="grand theft salmon" autocomplete="off">
+      <input id="charge" maxlength="34" value="holding 90% of the supply" autocomplete="off">
       <button type="button" id="shuffle">New charge</button>
     </div>
     <fieldset><legend>Wall</legend><div class="row" id="walls"></div></fieldset>
