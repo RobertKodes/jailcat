@@ -30,9 +30,10 @@ function grain(size, alpha, seed){
   }
   x.putImageData(im, 0, 0); return c;
 }
-const paper = grain(220, 26, 7), film = grain(260, 74, 11), root = document.documentElement.style;
-root.setProperty('--grain', `url(${paper.toDataURL()})`);
-root.setProperty('--grain2', `url(${film.toDataURL()})`);
+// one speck per screen pixel, so it reads as paper on a phone and never as blocks behind the text
+const paper = grain(400, 24, 7), film = grain(400, 66, 11), root = document.documentElement.style, fine = c => `url(${c.toDataURL()}) 0 0/${400 / Math.max(1, Math.round(devicePixelRatio || 1))}px`;
+root.setProperty('--grain', fine(paper));
+root.setProperty('--grain2', fine(film));
 
 /* ---------- the drawings ---------- */
 const wall = $('top'), night = $('night'), lit = $('lit');
