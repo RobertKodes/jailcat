@@ -79,18 +79,18 @@
 <main>
 <section class="free" id="free">
   <h2>Free jail cat.</h2>
-  <div class="cell" id="cell"><svg id="cellart" role="img" aria-label="jailcat in a cell with nine of ten sacks of the supply. The tenth sack is outside, next to a jar for the devs."></svg></div>
-  <div class="terms">
-    <div class="act">
-      <button class="btn dark" id="hit">Hit a milestone</button>
-      <p id="count2" role="status"></p>
-    </div>
-    <div class="deal">
-      <p>90% of the $JAIL supply is locked up with him. The contract lets it out in steps, at market caps set in advance. Every step takes out a bar.</p>
-      <p>Devs get paid in WETH at each step, instead of selling their bags by hand.</p>
-      <p class="fine" id="fine">This is the proposed contract. The milestones go up here once they’re final.</p>
+  <div class="yardstick">
+    <div class="cell" id="cell"><svg id="cellart" role="img" aria-label="jailcat in a cell with nine of ten sacks of the supply. The tenth sack is outside, next to a jar for the devs."></svg></div>
+    <div class="terms">
+      <p>90% of the $JAIL supply is locked up with him. Every milestone takes out a bar and lets some of it go.</p>
+      <p>Devs get paid in WETH each time, instead of selling their bags.</p>
+      <div class="act">
+        <button class="btn dark" id="hit">Hit a milestone</button>
+        <p id="count2" role="status"></p>
+      </div>
     </div>
   </div>
+  <p class="fine" id="fine">This is the proposed contract. The milestones go up here once they’re final.</p>
 </section>
 
 <section class="silent" id="cat">
@@ -160,7 +160,7 @@
     <svg id="fence" aria-hidden="true"></svg>
     <div class="door" id="door"><i></i><i></i><i></i><p><svg aria-hidden="true"><use href="#pad"/></svg>crimepad</p></div>
     <i class="ray" id="ray"></i><i class="pool" id="pool"></i>
-    <svg class="runner" id="runner" data-art="subject" aria-hidden="true"></svg>
+    <svg class="runner" id="runner" data-art="runner" aria-hidden="true"></svg>
   </div>
 </section>
 </main>
@@ -177,6 +177,7 @@
 
 <script src="config.js"></script>
 <script src="art.js"></script>
+<script src="rig.js"></script>
 <script src="intro.js"></script>
 <script src="app.js"></script>
 </body>

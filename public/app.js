@@ -51,6 +51,9 @@ const draw = {
   hole(s){ const a = ART.hole; s.setAttribute('viewBox', a.vb.join(' ')); s.innerHTML = [...'kfbmy'].map(c => p(a[c], c)).join('') + eyes(a, 1); },
   sheet(s){ s.setAttribute('viewBox', '225 200 1625 1500'); s.innerHTML = p(ART.sheet.lab, 'l') + cat(2.2); },
   subject(s){ s.setAttribute('viewBox', '590 320 840 1400'); s.innerHTML = `<path class="cast" d="${ART.sheet.sil}"/>${cat(1.4)}`; },
+  runner(s){ // twelve steps of a run, drawn once and flipped through; plus the pose he freezes in when the light lands
+    const steps = [...Array(12)].map((_, i) => RIG.run(i / 12 * 2 * Math.PI)), reel = part => steps.map(r => `<g class="step">${RIG.svg(r[part])}</g>`).join('');
+    s.setAttribute('viewBox', '380 300 1240 1420'); s.innerHTML = `<g class="running"><g transform="rotate(8 1000 1300)">${reel('back')}${RIG.svg(steps[0].mid)}${reel('front')}<g class="nod">${RIG.svg(RIG.head())}${eyes(ART.sheet, 1.4)}</g>${reel('over')}</g></g><g class="frozen">${cat(1.4)}</g>`; },
   face(s){ const a = ART.face; s.setAttribute('viewBox', '0 250 2048 1270');
     // the drawing is cropped at its sides, so carry the head on past both edges
     const side = 'M12 1142C-150 1336-262 1560-280 1900H2330C2310 1560 2200 1340 2036 1152Z';
@@ -176,14 +179,14 @@ const caps = Array.isArray(SITE.milestones) ? SITE.milestones.map(String) : [], 
 const SACK = 'M-64 0C-98-36-84-96-34-116H34C84-96 98-36 64 0Q0 12-64 0Z', KNOT = 'M-28-116Q-50-152-20-160Q-8-142 1-160Q12-142 24-160Q50-150 28-116Z';
 const sackArt = `<path d="${KNOT}${SACK}" fill="#f6f1e4" stroke="#050505" stroke-width="10" stroke-linejoin="round"/><path d="M-36-126H36V-106H-36Z" fill="#fdc90b" stroke="#050505" stroke-width="8" stroke-linejoin="round"/><path d="M-20-126h14l-10 20h-14zM8-126h14l-10 20h-14z" fill="#050505"/><text y="-38" font-size="46">10%</text>`;
 const pawArt = (i, x, y, k) => { const b = ART.hands[i].b; return `<g transform="translate(${x} ${y}) scale(${k}) translate(${-(b[0] + b[2]) / 2} ${-(b[1] + b[3]) / 2})">${p(ART.hands[i].k, 'k')}${p(ART.hands[i].f, 'f')}</g>`; };
-const INSIDE = [[527,-96],[795,0],[262,0],[940,0],[116,0],[868,-124],[190,-124],[940,-246],[114,-246]]; // the first is in his arms and leaves last; the rest go from the top of the pile
+const INSIDE = [[561,-98],[795,0],[262,0],[940,0],[116,0],[868,-124],[190,-124],[940,-246],[114,-246]]; // the first is in his arms and leaves last; the rest go from the top of the pile
 let step = 0, lay = null, moving = 0;
 function plan(){ // where everything stands, wide and on a phone
-  const small = innerWidth < 781, k = small ? .775 : 1, cx = small ? 6 : 30, floor = small ? 566 : 752, H = small ? 1130 : 800, ox = small ? 236 : 1364, of = small ? 1092 : 752, gap = small ? 126 : 121, out = [];
-  for (const [n, r] of [[4, 0], [3, 1], [2, 2], [1, 3]]) for (let i = 0; i < n; i++) out.push([ox + (i - (n - 1) / 2) * gap, of - r * 112]);
-  return {small, k, cx, floor, W: small ? 830 : 1600, H, out, jar: small ? [688, 1092, .92] : [1480, 214, .8], shelf: !small, top: small ? 26 : 34, right: cx + 1054 * k};
+  const small = innerWidth < 781, k = small ? .775 : 1, cx = small ? 6 : 30, floor = small ? 566 : 752, H = small ? 920 : 800, ox = small ? 262 : 1306, of = small ? 885 : 752, gap = 94, rise = 84, out = [];
+  for (const [n, r] of small ? [[5, 0], [4, 1], [1, 2]] : [[4, 0], [3, 1], [2, 2], [1, 3]]) for (let i = 0; i < n; i++) out.push([ox + (i - (n - 1) / 2) * gap, of - r * rise]);
+  return {small, k, cx, floor, W: small ? 830 : 1600, H, out, jar: small ? [700, 885, .9] : [1560, 752, .68], shelf: !small, top: small ? 26 : 34, right: cx + 1054 * k};
 }
-const spotFor = i => i < 9 - gone(step) ? [lay.cx + INSIDE[i][0] * lay.k, lay.floor + INSIDE[i][1] * lay.k, lay.k] : [...lay.out[9 - i], .8];
+const spotFor = i => i < 9 - gone(step) ? [lay.cx + INSIDE[i][0] * lay.k, lay.floor + INSIDE[i][1] * lay.k, lay.k] : [...lay.out[9 - i], .62];
 const gone = n => n >= bars ? 9 : Math.floor(9 * n / bars);
 const at3 = ([x, y, k]) => `translate(${x}px,${y}px) scale(${k})`;
 function drawCell(){
@@ -192,30 +195,38 @@ function drawCell(){
   art.setAttribute('viewBox', `0 0 ${W} ${H}`);
   art.innerHTML = `<path d="M${cx - 18} ${top - 16}H${right + 20}V${floor + 34}H${cx - 16}Z" fill="#a8a2a0" stroke="#050505" stroke-width="12" stroke-linejoin="round"/><path d="M${cx + 14} ${top + 18}L${right - 12} ${top + 14}V${floor + 4}H${cx + 12}Z" fill="#17140f" stroke="#050505" stroke-width="10" stroke-linejoin="round"/>
     <path d="M${cx + w * .36} ${top + 60 * k}h${w * .26}v${104 * k}h${-w * .26}z" fill="#fdc90b" stroke="#050505" stroke-width="9"/><path d="M${cx + w * .425} ${top + 60 * k}v${104 * k}M${cx + w * .49} ${top + 60 * k}v${104 * k}M${cx + w * .555} ${top + 60 * k}v${104 * k}" stroke="#050505" stroke-width="13"/>
-    ${small ? `<path d="M0 ${H - 34}H${W}" stroke="#050505" stroke-width="10" stroke-linecap="round"/>` : `<path d="M${right + 20} ${floor + 4}H${W}M1364 214H1596" stroke="#050505" stroke-width="11" stroke-linecap="round"/>`}
-    <g id="backs"></g><g id="him"><g transform="translate(${cx + 527 * k} ${floor + 4}) scale(${.5 * k}) translate(-1015 -1690)">${cat(.9)}</g></g><g id="front"></g>
-    <g id="held">${pawArt(1, cx + 453 * k, floor - 150 * k, .5 * k)}${pawArt(0, cx + 601 * k, floor - 150 * k, .5 * k)}</g><g id="barsg"></g>
+    ${small ? `<path d="M0 ${H - 34}H${W}" stroke="#050505" stroke-width="10" stroke-linecap="round"/>` : `<path d="M${right + 20} ${floor + 4}H${W + 24}" stroke="#050505" stroke-width="11" stroke-linecap="round"/>`}
+    <g id="backs"></g><g id="him"><g transform="translate(${cx + 561 * k} ${floor + 4}) scale(${.5 * k}) translate(-1000 -1690)"><g class="holding">${RIG.svg(RIG.stand({arms: 'hold'}))}${eyes(ART.sheet, .9)}</g><g class="cheering"><g class="hops">${RIG.svg(RIG.stand({arms: 'cheer'}))}${eyes(ART.sheet, .9)}${ART.sheet.mouth.map(([c, d]) => p(d, c)).join('')}</g></g></g></g><g id="front"></g>
+    <g id="held" transform="translate(${cx + 561 * k} ${floor + 4}) scale(${.5 * k}) translate(-1000 -1690)">${RIG.svg(RIG.hands(1376, 152))}</g><clipPath id="inside"><path d="M${cx + 6} ${top + 2}H${W + 40}V${H}H${cx + 6}Z"/></clipPath><g id="barsg" clip-path="url(#inside)"></g>
     <g transform="translate(${jar[0]} ${jar[1]}) scale(${jar[2]})"><path d="M-84 0V-150Q-84-176-60-182V-200H60V-182Q84-176 84-150V0Z" fill="#fff" fill-opacity=".5" stroke="#050505" stroke-width="11" stroke-linejoin="round"/><g id="coins">${coins.join('')}</g><path d="M-84-158H84V-110H-84Z" fill="#050505"/><text y="-122" font-size="40" style="fill:#fdc90b">devs</text></g>`;
   $('barsg').innerHTML = Array.from({length: bars}, (_, i) => { const x = cx + gapX * (i + 1), mid = (top + floor) / 2 + (i % 2 ? 40 : -30), t = caps[i] ? `<g transform="translate(${x} ${top + 120 * k}) rotate(${i % 2 ? 5 : -6})"><path d="M-66-30H66V32H-66Z" fill="#f6f1e4" stroke="#050505" stroke-width="8" stroke-linejoin="round"/><text y="13" font-size="34"></text></g>` : '', q = 21 * Math.max(k, .82);
     const half = (y0, y1) => `<path d="M${x - q} ${y0}H${x + q}V${y1}H${x - q}Z" fill="#a8a2a0" stroke="#050505" stroke-width="10" stroke-linejoin="round"/><path d="M${x - q * .4} ${y0 + 14}V${y1 - 14}" stroke="#d4cfcc" stroke-width="7"/>`;
-    return `<g class="rod"><g>${half(top - 2, mid)}${t}</g><g>${half(mid, floor + 18)}</g><g>${half(top - 2, floor + 18)}${t}</g></g>`; }).join('');
+    return `<g class="rod"><g>${half(top - 30, mid)}${t}</g><g>${half(mid, floor + 18)}</g><g>${half(top - 30, floor + 18)}${t}</g><path class="spark" transform="translate(${x} ${mid})" d="M0-74L15-22L62-42L26-4L74 18L20 18L22 70L-6 26L-46 58L-26 12L-78 2L-28-12L-52-56L-10-28Z" fill="#fff6d0" stroke="#050505" stroke-width="8" stroke-linejoin="round"/></g>`; }).join('');
   all('.rod').forEach((g, i) => all('text', g).forEach(t => t.textContent = caps[i]));
   for (let i = 0; i < 10; i++){ const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.classList.add('sack'); g.innerHTML = sackArt; (i === 0 ? $('front') : $('backs')).append(g); }
   cellEyes.splice(0, 9, ...pupils('#him')); setCell(false); gaze(cellEyes, look);
 }
 const cellEyes = [];
 function setCell(move){
-  const free = step >= bars, sacks = [...all('#front .sack'), ...all('#backs .sack')], hop = (e, from, to, up, ms, wait = 0) => { if (move && !still) e.animate([{transform: from}, {transform: to.replace(/,(-?[\d.]+)px\)/, (_, y) => `,${y - up}px)`), offset: .55}, {transform: to}], {duration: ms, delay: wait, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'backwards'}); };
-  sacks.forEach((g, i) => { const to = at3(spotFor(i)), was = g.style.transform; if (was === to) return; g.style.transform = to; if (was) hop(g, was, to, 170, 620, 260 + (i % 3) * 110); });
-  all('.rod').forEach((g, i) => { const off = i < step; if (off === (g.dataset.off === '1')) return; g.dataset.off = off ? '1' : ''; const [a, b, whole] = g.children; whole.style.display = off ? 'none' : '';
-    if (off && move && !still){ const o = {duration: 520, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards'}; a.animate([{transform: 'none'}, {transform: 'translateY(-120%)', opacity: 1, offset: .8}, {transform: 'translateY(-140%)', opacity: 0}], o); b.style.transformBox = 'fill-box'; b.style.transformOrigin = '50% 100%'; b.animate([{transform: 'none'}, {transform: 'rotate(78deg)', opacity: 1, offset: .75}, {transform: 'rotate(96deg) translateY(60px)', opacity: 0}], o); }
+  const free = step >= bars, sacks = [...all('#front .sack'), ...all('#backs .sack')], hop = (e, from, to, up, ms, wait = 0, turn = 0) => { if (!move || still) return; const apex = to.replace(/,(-?[\d.]+)px\)/, (_, y) => `,${y - up}px)`); e.animate([{transform: from, easing: 'cubic-bezier(.2,.6,.4,1)'}, {transform: `${apex} rotate(${turn}deg)`, offset: .46, easing: 'cubic-bezier(.6,0,.9,.5)'}, {transform: to, offset: .8}, {transform: `${to} scale(1.12,.84)`, offset: .87, easing: 'ease-out'}, {transform: `${to} scale(.97,1.04)`, offset: .94}, {transform: to}], {duration: ms, delay: wait, fill: 'backwards'}); };
+  // _at: browsers rewrite style strings, so compare against our own copy
+  sacks.forEach((g, i) => { const to = at3(spotFor(i)), was = g._at; if (was === to) return; g.style.transform = g._at = to; if (was) hop(g, was, to, 190, 760, 240 + (i % 3) * 120, i % 2 ? 26 : -22); });
+  all('.rod').forEach((g, i) => { const off = i < step; if (off === (g.dataset.off === '1')) return; g.dataset.off = off ? '1' : ''; const [a, b, whole, spark] = g.children; whole.style.display = off ? 'none' : '';
+    if (off && move && !still){ spark.animate([{opacity: 1, scale: .4}, {opacity: 1, scale: 1.25, offset: .55}, {opacity: 0, scale: 1.4}], {duration: 260, easing: 'ease-out'}); const o = {duration: 520, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards'}; a.animate([{transform: 'none'}, {transform: 'translateY(-120%)', opacity: 1, offset: .8}, {transform: 'translateY(-140%)', opacity: 0}], o); b.style.transformBox = 'fill-box'; b.style.transformOrigin = '50% 100%'; b.animate([{transform: 'none'}, {transform: 'rotate(78deg)', opacity: 1, offset: .75}, {transform: 'rotate(96deg) translateY(60px)', opacity: 0}], o); }
     else { for (const e of [a, b]) e.getAnimations().forEach(n => n.cancel()); a.style.display = b.style.display = off && !move ? 'none' : ''; }
     if (off && still) a.style.display = b.style.display = 'none'; });
   all('.coin').forEach((c, i) => { const on = i < step, was = c.style.display !== 'none'; c.style.display = on ? '' : 'none'; if (on && !was && move && !still) c.animate([{translate: '0 -230px'}, {translate: '0 0', offset: .7}, {translate: '0 -16px', offset: .85}, {translate: '0 0'}], {duration: 560, delay: 240, fill: 'backwards', easing: 'ease-in'}); });
-  const him = $('him'), way = free ? `translate(${lay.small ? 0 : 40}px,${lay.small ? 74 : 40}px) scale(${lay.small ? 1.04 : 1.06})` : 'translate(0px,0px) scale(1)', was = him.style.transform; him.style.transformOrigin = `${lay.cx + 527 * lay.k}px ${lay.floor}px`; him.style.transform = way; if (was && was !== way) hop(him, was, way, 150, 640, 420);
-  him.classList.toggle('talking', free); $('held').style.display = free ? 'none' : '';
+  const him = $('him'), way = free ? `translate(${lay.small ? 0 : 40}px,${lay.small ? 74 : 40}px) scale(${lay.small ? 1.04 : 1.06})` : 'translate(0px,0px) scale(1)', was = him._at; him.style.transformOrigin = `${lay.cx + 561 * lay.k}px ${lay.floor}px`; him.style.transform = him._at = way; if (was && was !== way) hop(him, was, way, 150, 640, 420);
+  him.classList.toggle('free', free); $('held').style.display = free ? 'none' : '';
+  cell.classList.toggle('empty', free);
   $('hit').textContent = free ? 'Lock him back up' : step ? 'Hit the next one' : 'Hit a milestone';
   const left = bars - step; $('count2').textContent = free ? 'He’s out. That’s the whole plan.' : step === real && !step ? 'Try it and see what a milestone does.' : `${left} ${left === 1 ? 'bar' : 'bars'} to go.`;
+}
+function slamShut(){ // sacks stack up, then the bars come down one at a time
+  if (still || !lay) return; const fall = (e, h, ms, wait, squash) => e.animate([{translate: `0 ${-h}px`, opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)'}, {opacity: 1, offset: .04}, {translate: '0 0', offset: .74}, {translate: `0 ${-squash}px`, offset: .86}, {translate: '0 0'}], {duration: ms, delay: wait, fill: 'backwards'});
+  const keep = $('backs'); keep.setAttribute('clip-path', 'url(#inside)'); setTimeout(() => keep.removeAttribute('clip-path'), 1300); // nothing falls in from outside the cell
+  [...all('#backs .sack')].sort((x, y) => parseFloat(y.style.transform.split(',')[1]) - parseFloat(x.style.transform.split(',')[1])).forEach((s, i) => fall(s, 760, 460, 120 + i * 55, 14));
+  all('.rod').forEach((r, i) => { const wait = 700 + i * 130; fall(r, 900, 300, wait, 10); if (i >= step) setTimeout(() => replay(cell, 'clang'), wait + 215); });
 }
 step = real; if (caps.length) $('fine').textContent = 'Each tag on the bars is a market cap. Read the contract before you buy.';
 $('hit').onclick = () => { const up = step < bars; step = up ? step + 1 : real === bars ? 0 : real; if (up) replay(cell, 'clang'); setCell(true); };
@@ -223,7 +234,7 @@ let cellW = 0; const cellWatch = new ResizeObserver(() => { const small = innerW
 
 /* ---------- under the lamp ---------- */
 $('lamp').innerHTML = `<ellipse class="spill" cy="1452" rx="640" ry="88" fill="#a37d0c"/>
-  <g class="swing"><path fill="#4a390a" d="M-110 60L-590 1450Q0 1536 590 1450L110 60z"/><path fill="#7d610c" d="M-60 60L-350 1476Q0 1512 350 1476L60 60z"/><path stroke="#5a5040" stroke-width="9" d="M0-900V-60"/><path fill="#fff3b8" d="M-62 50a62 44 0 0 0 124 0z"/><path fill="#fdc90b" stroke="#050505" stroke-width="10" stroke-linejoin="round" d="M-34-78H34L48-34C116-20 158 14 172 62H-172C-158 14-116-20-48-34z"/></g>`;
+  <g class="swing"><g class="cone"><path fill="#4a390a" d="M-110 60L-590 1450Q0 1536 590 1450L110 60z"/><path fill="#7d610c" d="M-60 60L-350 1476Q0 1512 350 1476L60 60z"/></g><path stroke="#5a5040" stroke-width="9" d="M0-900V-60"/><path fill="#fff3b8" d="M-62 50a62 44 0 0 0 124 0z"/><path fill="#fdc90b" stroke="#050505" stroke-width="10" stroke-linejoin="round" d="M-34-78H34L48-34C116-20 158 14 172 62H-172C-158 14-116-20-48-34z"/></g>`;
 const LINES = ['lawyer.', 'i’m 90% innocent.', 'what salmon.', 'i was home all night. i don’t have a home.', 'the tape is medical.', 'ask the goose.', 'meow is not a confession.'];
 let said = 0, hush;
 $('talk').onclick = () => {
@@ -252,7 +263,7 @@ $('film').innerHTML = `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="
     <g id="fish">${fringe(ARM, 1)}<g transform="translate(-22 -28) scale(.88)">${fringe(FISH)}<circle cx="1180" cy="552" r="9" fill="${INK.y}"/><path id="tie" fill="${INK.y}" stroke="#030303" stroke-width="5" stroke-linejoin="round" d="M1222 596l30 2-7 22 18 62-24 26-22-28 14-62z"/></g></g></g>`;
 const TAPE = [['goose','Anonymous','There was crime everywhere.'],['goose','Anonymous','A cat did it. He had a ski mask on.'],['goose','Officer','Can you describe the cat?'],['goose','Anonymous','I just did.'],
   ['perp','jailcat','Never seen that goose in my life.'],['goose','Anonymous','He took my salmon.'],['perp','jailcat','What salmon.'],['perp','Officer','Sir, you are holding a salmon.','fish'],['perp','jailcat','This is my lawyer.','fish tie']];
-let at = 0, typing = 0;
+let at = 0, typing = 0, started = still;
 const vis = (id, on) => $(id).style.display = on ? '' : 'none';
 function type(text, n){ // the whole line keeps its place while it types, so nothing jumps
   const rest = document.createElement('s'); rest.textContent = text.slice(n); $('line').replaceChildren(text.slice(0, n), rest);
@@ -264,14 +275,15 @@ function roll(quiet){
   $('who').textContent = name; $('count').textContent = `${at + 1} of ${TAPE.length}`; $('next').textContent = at === TAPE.length - 1 ? 'Rewind' : 'Next';
   if (!quiet) $('read').textContent = `${name}: ${text}`; type(text, quiet || still ? text.length : 0);
 }
-$('witness').onclick = () => { if (typing) return type(TAPE[at][2], TAPE[at][2].length); at = (at + 1) % TAPE.length; roll(); }; roll(true);
+$('witness').onclick = () => { started = true; if (typing) return type(TAPE[at][2], TAPE[at][2].length); at = (at + 1) % TAPE.length; roll(); }; roll(true);
 
 /* ---------- the escape: he only moves in the dark ---------- */
-const yard = $('yard'), runner = $('runner'), door = $('door'), pool = $('pool'), ray = $('ray'), runEyes = pupils('.runner');
+const yard = $('yard'), runner = $('runner'), door = $('door'), pool = $('pool'), ray = $('ray'), runEyes = pupils('.runner'), reels = ['.running > g > .step'].flatMap(q => all('#runner .step')), stride = reels.length / 3;
+let frameNow = -1;
 const run = {W: 1, H: 1, cw: 100, x: 0, lx: 0, step: 0, out: 0, free: 0, wide: 1, t: 0};
 function buildYard(){
   const W = yard.clientWidth, H = yard.clientHeight, first = run.W === 1, k = W / run.W; Object.assign(run, {W, H, cw: clamp(84, W * .11, 158)}); run.r = run.cw * 1.02;
-  run.x = first ? W * .2 : run.x * k; run.lx = first ? W * .5 : run.lx * k; runner.style.width = run.cw + 'px'; pool.style.width = run.r * 2 + 'px'; pool.style.height = run.r * .5 + 'px';
+  run.x = first ? W * .2 : run.x * k; run.lx = first ? W * .5 : run.lx * k; runner.style.width = run.cw * 1240 / 840 + 'px'; pool.style.width = run.r * 2 + 'px'; pool.style.height = run.r * .5 + 'px';
   const top = H * .4, g = H * .8, small = W < 781, row = small ? 34 : 44, cut = (x, y) => y > top + 2 && y < g; let wire = '', posts = '';
   for (let x = -20; x < W + 40; x += small ? 21 : 30) wire += `M${x} ${top - 16}a${small ? 14 : 20} ${small ? 13 : 18} 0 1 1 1 .1`;
   for (let x = small ? 40 : 90; x < W; x += small ? 120 : 230) posts += `M${x} ${top}v${small ? -36 : -50}`;
@@ -283,8 +295,9 @@ function buildYard(){
 }
 function paintYard(dt){
   const {W, H, cw, r} = run, feet = H * .91, seen = !run.out && Math.abs(run.lx - run.x) < r * .92; run.seen = seen; runner.classList.toggle('seen', seen);
-  const walk = seen || still ? 0 : run.step, hop = Math.abs(Math.sin(walk)) * cw * .07, tilt = Math.sin(walk) * 6, s = 1 - run.out * .35;
-  runner.style.transform = `translate(${run.x - cw / 2}px,${feet - cw * 1.612 - hop}px) rotate(${tilt}deg) scale(${s})`; runner.style.transformOrigin = '50% 96%'; runner.style.opacity = 1 - run.out;
+  const wide = cw * 1240 / 840, tall = wide * 1420 / 1240, f = Math.floor(run.step) % 12, bob = seen ? 0 : Math.abs(Math.sin(run.step / 12 * 2 * Math.PI)) * cw * .035, s = 1 - run.out * .35;
+  if (f !== frameNow){ frameNow = f; reels.forEach((g, i) => g.style.display = i % stride === f ? '' : 'none'); }
+  runner.style.transform = `translate(${run.x - wide / 2}px,${feet - tall * .979 - bob}px) scale(${s})`; runner.style.transformOrigin = '50% 97%'; runner.style.opacity = 1 - run.out;
   pool.style.transform = `translate3d(${run.lx - r}px,${feet - r * .25}px,0)`; { const s = W * (W > 780 ? .62 : .8), y = feet - run.sky; ray.style.clipPath = `polygon(${s - 16}px 0,${s + 16}px 0,${run.lx + r}px ${y}px,${run.lx + r * .7}px ${y + r * .17}px,${run.lx - r * .7}px ${y + r * .17}px,${run.lx - r}px ${y}px)`; };
   run.wide += ((seen ? .5 : 1.2) - run.wide) * (1 - Math.exp(-dt * 12)); const b = yard.getBoundingClientRect(); lamp2.x = seen ? b.left + W / 2 : b.left + run.lx; lamp2.y = seen ? b.top - 200 : b.top + feet; gaze(runEyes, lamp2, run.wide);
 }
@@ -292,7 +305,7 @@ function yardFrame(t, dt){
   run.t += dt; const held = Date.now() - look.t < 2600 && look.on === 'yard', b = yard.getBoundingClientRect();
   const to = held ? look.x - b.left : run.W * (.47 + .4 * Math.sin(run.t * .62 + .3)); run.lx += (to - run.lx) * (1 - Math.exp(-dt * (held ? 9 : 3)));
   if (run.out){ run.out += dt * 2.4; if (run.out > 1){ run.out = 1; if ((run.wait -= dt) < 0){ run.out = 0; run.x = -run.cw; } } }
-  else if (!run.seen){ run.x += dt * Math.max(46, run.W * .085); run.step += dt * 9; if (run.x > run.door){ run.out = .01; run.wait = 1.4; run.free++; $('tally').textContent = `Escapes since you got here: ${run.free}`; replay(door, 'gone'); } }
+  else if (!run.seen){ run.x += dt * Math.max(74, run.cw * 1.5); run.step += dt * 17; if (run.x > run.door){ run.out = .01; run.wait = 1.4; run.free++; $('tally').textContent = `Escapes since you got here: ${run.free}`; replay(door, 'gone'); } }
   paintYard(dt);
 }
 const yardWatch = new ResizeObserver(buildYard); yardWatch.observe(yard);
@@ -336,14 +349,7 @@ function shoot(){
   }
   g.globalAlpha = 1;
   // the cat
-  g.save(); g.translate(-452, -262); g.scale(1.03, 1.03); fill(a.sil, 'k');
-  const cloth = f => f.b[1] > 1000 && f.b[1] < 1290;
-  a.fur.forEach(f => {
-    if (!suit || !cloth(f)) return fill(f.d, 'f');
-    fill(f.d, suit === 1 ? '#f0701d' : '#f4f0ea');
-    if (suit === 2){ g.save(); g.clip(path(f.d)); g.fillStyle = INK.k; for (let y = 1090; y < 1700; y += 92) g.fillRect(600, y, 800, 44); g.restore(); }
-  });
-  fill(a.mask, 'm'); fill(a.yel, 'y');
+  g.save(); g.translate(-452, -262); g.scale(1.03, 1.03); RIG.paint(g, RIG.stand({arms: 'board', fit: ['', 'orange', 'stripes'][suit]}), INK);
   a.eyes.forEach(e => { fill(e.eye, 'y'); const [dx, dy] = aim([...e.c, ...e.r, ...e.p], ...stare); g.save(); g.clip(path(e.eye)); g.translate(dx, dy); fill(e.pupil, 'k'); g.restore(); });
   if ($('mouth').checked) a.mouth.forEach(([c, d]) => fill(d, c));
   g.restore();
@@ -353,7 +359,7 @@ function shoot(){
   g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.roundRect(-382, -122, 764, 244, 8); g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; fit(name, 800, 104, 640); g.fillText(name, 0, 6);
   g.fillStyle = INK.y; fit(charge, 700, 46, 640); g.fillText(charge, 0, 84);
-  [1, 0].forEach(i => { const h = ART.hands[i], w = h.b[2] - h.b[0]; g.save(); g.translate(i ? -400 : 400, -10); g.scale(.86, .86); g.translate(-(h.b[0] + w / 2), -(h.b[1] + h.b[3]) / 2); fill(h.k, 'k'); fill(h.f, 'f'); g.restore(); });
+  RIG.paint(g, [RIG.fist(-404, 0, .92, 0, 4), RIG.fist(404, 0, .92, 1, -4)], INK);
   g.restore();
   g.fillStyle = g.createPattern(paper, 'repeat'); g.fillRect(0, 0, S, S);
 }
@@ -377,13 +383,23 @@ const SHELF = [['Banner','jailcat-banner.jpg'],['PFP','jailcat-pfp.jpg'],['Talki
 $('chalk').setAttribute('viewBox', '560 320 900 1400'); $('chalk').innerHTML = `<path d="${ART.sheet.sil}"/>`;
 $('shelf').innerHTML = SHELF.map(([n, f], i) => `<figure><b class="mark" aria-hidden="true">${i + 1}</b><img src="art/${f}" alt="${n}" loading="lazy" ${f.endsWith('svg') ? 'class="word"' : ''}><figcaption>${n}<a href="art/${f}" download="${f}" aria-label="Save ${n}">Save</a></figcaption></figure>`).join('');
 $('shelf').onclick = e => { const a = e.target.closest('a'); if (!a || !viewer) return; e.preventDefault(); fetch(a.getAttribute('href')).then(r => r.blob()).then(b => save(a.download, b)).then(() => a.textContent = 'Saved', () => a.textContent = 'Not saved'); };
+/* ---------- entrances: every section arrives once, in its own way ---------- */
+function split(h, letters){ const text = h.textContent; h.setAttribute('aria-label', text); h.innerHTML = text.split(' ').map(w => `<span class="w" aria-hidden="true">${letters ? [...w].map(c => `<span class="c">${c}</span>`).join('') : `<span class="c">${w}</span>`}</span>`).join(' '); all('.c', h).forEach((c, i) => c.style.setProperty('--i', i)); }
+if (!still && 'IntersectionObserver' in window){
+  split(document.querySelector('.free h2'), true); for (const q of ['.silent h2', '.booking h2', '.top h2', '.plan h2', '.foot h2']) split(document.querySelector(q));
+  all('.shelf figure').forEach((f, i) => f.style.setProperty('--i', i)); all('form > *').forEach((f, i) => f.style.setProperty('--i', i));
+  const act = {free: slamShut, witness(){ if (!started){ started = true; setTimeout(() => roll(), 650); } }, escape(){ run.x = -run.cw; }, mugshot(){ setTimeout(() => replay($('photo'), 'flash'), 520); }};
+  const door = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; door.unobserve(e.target); e.target.classList.remove('unseen'); e.target.classList.add('go'); act[e.target.id]?.(); }), {rootMargin: '0px 0px -26% 0px'});
+  all('.free, .silent, .scene, .booking, .locker, .escape, footer').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .8) return; s.classList.add('unseen'); door.observe(s); });
+  if (location.hash) document.querySelector(location.hash)?.classList.replace('unseen', 'go');
+}
 rest();
 
 /* ---------- the opening ---------- */
 let settle = 0;
 function opening(){
   scrollTo({top: 0, behavior: 'instant'}); clearTimeout(settle); all('.subject', wall).forEach(s => s.classList.remove('poked', 'talking')); wall.classList.remove('land', 'alarm', 'hit'); wall.dataset.cam = '1'; spot(); wall.classList.add('dark');
-  INTRO.play($('intro'), {land(){ look.on = ''; [light.x, light.y] = headAt; light.held = now + 3.4; wall.classList.remove('dark'); wall.classList.add('land'); settle = setTimeout(() => wall.classList.remove('land'), 1500); }});
+  INTRO.play($('intro'), {land(){ look.on = ''; [light.x, light.y] = headAt; light.held = now + 3.4; wall.classList.remove('dark'); wall.classList.add('land'); settle = setTimeout(() => wall.classList.remove('land'), 2600); }});
 }
 if (still || location.hash) $('intro').hidden = true; else opening();
 }
