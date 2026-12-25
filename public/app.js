@@ -8,56 +8,43 @@ function rng(s){ return () => (s = s * 16807 % 2147483647) / 2147483647; }
 
 /* ---------- launch details from config.js ---------- */
 const web = u => /^https:\/\//.test(u || '');
-all('[data-links]').forEach(s => { for (const [k, n] of [['x','X'],['telegram','Telegram'],['chart','Chart']]) if (web(SITE[k])){ const a = document.createElement('a'); a.href = SITE[k]; a.textContent = n; a.rel = 'noopener'; s.append(a); } });
+all('[data-links]').forEach(s => { for (const [k, n] of [['x','X'],['telegram','Telegram'],['chart','Chart']]) if (web(SITE[k])){ const a = document.createElement('a'); a.href = SITE[k]; a.textContent = n; a.rel = 'noopener'; s.append(a); s.parentNode.classList.add('full'); } }); // on a phone the page links make room for these
 all('[data-href]').forEach(a => { if (web(SITE[a.dataset.href])){ a.href = SITE[a.dataset.href]; a.hidden = false; } });
-const soon = e => { const t = document.createElement('small'); t.textContent = 'soon'; e.append(t); };
-all('[data-buy]').forEach(a => web(SITE.buy) ? a.href = SITE.buy : (a.setAttribute('role', 'link'), a.setAttribute('aria-disabled', 'true'), a.style.cursor = 'default', soon(a)));
-if (!SITE.contract) all('[data-ca]').forEach(soon);
+// one main action and one quiet one. before launch they lead to the cell and to crimepad, after it to the token
+const act = (label, href, alt, copy) => { const e = document.createElement(copy ? 'button' : 'a'); e.className = alt ? 'btn alt' : 'btn'; e.textContent = label; if (copy) e.dataset.ca = ''; else { e.href = href; if (web(href)) e.rel = 'noopener'; } return e; };
+all('[data-actions]').forEach(row => {
+  const hero = row.dataset.actions === 'hero', live = [web(SITE.buy) && ['Buy $JAIL', SITE.buy], SITE.contract && ['Copy contract', '', 1]].filter(Boolean), before = [hero && ['Free him', '#free'], web(SITE.crimepad) && ['crimepad on X', SITE.crimepad]].filter(Boolean);
+  (live.length ? live : before).forEach(([label, href, copy], i) => row.append(act(label, href, i > 0, copy)));
+});
+if (SITE.contract || web(SITE.buy)) $('when').textContent = 'Check that the address you use matches the one on this page.';
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ca]'); if (!b) return;
-  const tell = t => { all('[data-ca]').forEach(x => x.firstChild.nodeValue = t); clearTimeout(tell.t); tell.t = setTimeout(() => all('[data-ca]').forEach(x => x.firstChild.nodeValue = 'Copy CA'), 1600); };
-  if (!SITE.contract) return tell('Not yet');
-  navigator.clipboard.writeText(SITE.contract).then(() => tell('Copied'), () => prompt2(SITE.contract));
+  const tell = t => { b.textContent = t; clearTimeout(tell.t); tell.t = setTimeout(() => b.textContent = 'Copy contract', 1600); };
+  navigator.clipboard.writeText(SITE.contract).then(() => tell('Copied'), () => { const l = $('when'); l.textContent = SITE.contract; l.style.overflowWrap = 'anywhere'; l.scrollIntoView({block: 'center'}); getSelection().selectAllChildren(l); });
 });
-const prompt2 = t => { all('.pitch > p').forEach(x => { x.textContent = t; x.style.overflowWrap = 'anywhere'; }); getSelection().selectAllChildren(document.querySelector('.pitch > p')); };
-
-/* ---------- paper grain, made once and shared ---------- */
-function grain(size, alpha, seed){
-  const c = document.createElement('canvas'), r = rng(seed); c.width = c.height = size;
-  const x = c.getContext('2d'), im = x.createImageData(size, size);
-  for (let i = 0; i < im.data.length; i += 4){
-    const v = r(); im.data[i] = im.data[i+1] = im.data[i+2] = v > .5 ? 255 : 0; im.data[i+3] = Math.abs(v - .5) * 2 * alpha;
-  }
-  x.putImageData(im, 0, 0); return c;
-}
-// one speck per screen pixel, so it reads as paper on a phone and never as blocks behind the text
-const paper = grain(400, 24, 7), film = grain(400, 66, 11), root = document.documentElement.style, fine = c => `url(${c.toDataURL()}) 0 0/${400 / Math.max(1, Math.round(devicePixelRatio || 1))}px`;
-root.setProperty('--grain', fine(paper));
-root.setProperty('--grain2', fine(film));
 
 /* ---------- the drawings ---------- */
 const wall = $('top'), night = $('night'), lit = $('lit');
 { const twin = night.cloneNode(true); twin.removeAttribute('id'); twin.inert = true; lit.append(twin); } // the lit copy
 let uid = 0;
-const eyeMarkup = (e, delay) => {
-  const id = 'e' + uid++, [cx, cy] = e.c, [rx, ry] = [e.r[0] + 12, e.r[1] + 12];
+const eyeMarkup = e => {
+  const id = 'e' + uid++;
   return `<clipPath id="${id}"><path d="${e.eye}"/></clipPath>${p(e.eye, 'y')}<g clip-path="url(#${id})">
-    <g class="pupil" data-e="${[...e.c, ...e.r, ...e.p]}">${p(e.pupil, 'k')}</g>
-    <rect class="lid i-f" style="animation-delay:${delay}s" x="${cx-rx}" y="${cy-ry}" width="${rx*2}" height="${ry*2}"/></g>`;
+    <g class="pupil" data-e="${[...e.c, ...e.r, ...e.p]}">${p(e.pupil, 'k')}</g></g>`;
 };
-const eyes = (a, delay) => a.eyes.map(e => eyeMarkup(e, delay)).join('');
-const cat = delay => { const a = ART.sheet; return p(a.sil, 'k') + a.fur.map(f => p(f.d, 'f')).join('') + p(a.mask, 'm') + p(a.yel, 'y') + eyes(a, delay) + `<g class="mouth">${a.mouth.map(([c, d]) => p(d, c)).join('')}</g>`; };
+const eyes = a => a.eyes.map(eyeMarkup).join('');
+const cat = () => { const a = ART.sheet; return p(a.sil, 'k') + a.fur.map(f => p(f.d, 'f')).join('') + p(a.mask, 'm') + p(a.yel, 'y') + eyes(a) + `<g class="mouth">${a.mouth.map(([c, d]) => p(d, c)).join('')}</g>`; };
 const draw = {
-  hole(s){ const a = ART.hole; s.setAttribute('viewBox', a.vb.join(' ')); s.innerHTML = [...'kfbmy'].map(c => p(a[c], c)).join('') + eyes(a, 1); },
-  sheet(s){ s.setAttribute('viewBox', '225 200 1625 1500'); s.innerHTML = p(ART.sheet.lab, 'l') + cat(2.2); },
-  subject(s){ s.setAttribute('viewBox', '590 320 840 1400'); s.innerHTML = `<path class="cast" d="${ART.sheet.sil}"/>${cat(1.4)}`; },
+  hole(s){ const a = ART.hole; s.setAttribute('viewBox', a.vb.join(' ')); s.innerHTML = [...'kfbmy'].map(c => p(a[c], c)).join('') + eyes(a); },
+  sheet(s){ s.setAttribute('viewBox', '225 200 1625 1500'); s.innerHTML = p(ART.sheet.lab, 'l') + cat(); },
+  subject(s){ s.setAttribute('viewBox', '590 320 840 1400'); s.innerHTML = `<path class="cast" d="${ART.sheet.sil}"/>${cat()}`; },
   runner(s){ // twelve steps of a run, drawn once and flipped through; plus the pose he freezes in when the light lands
     const steps = [...Array(12)].map((_, i) => RIG.run(i / 12 * 2 * Math.PI)), reel = part => steps.map(r => `<g class="step">${RIG.svg(r[part])}</g>`).join('');
-    s.setAttribute('viewBox', '380 300 1240 1420'); s.innerHTML = `<g class="running"><g transform="rotate(8 1000 1300)">${reel('back')}${RIG.svg(steps[0].mid)}${reel('front')}<g class="nod">${RIG.svg(RIG.head())}${eyes(ART.sheet, 1.4)}</g>${reel('over')}</g></g><g class="frozen">${cat(1.4)}</g>`; },
+    s.setAttribute('viewBox', '380 300 1240 1420'); s.innerHTML = `<g class="running"><g transform="rotate(8 1000 1300)">${reel('back')}${RIG.svg(steps[0].mid)}${reel('front')}<g class="nod">${RIG.svg(RIG.head())}${eyes(ART.sheet)}</g>${reel('over')}</g></g><g class="frozen">${cat()}</g>`; },
   face(s){ const a = ART.face; s.setAttribute('viewBox', '0 250 2048 1270');
     // the drawing is cropped at its sides, so carry the head on past both edges
     const side = 'M12 1142C-150 1336-262 1560-280 1900H2330C2310 1560 2200 1340 2036 1152Z';
-    s.innerHTML = `<path class="i-m" d="${side}" stroke="${INK.k}" stroke-width="27" stroke-linejoin="round"/>${p(a.k, 'k')}<path class="i-m" d="M-20 1196H40V1900H-20zM2008 1206H2068V1900H2008z"/>` + [...'fmy'].map(c => p(a[c], c)).join('') + eyes(a, 3.4); },
+    s.innerHTML = `<path class="i-m" d="${side}" stroke="${INK.k}" stroke-width="27" stroke-linejoin="round"/>${p(a.k, 'k')}<path class="i-m" d="M-20 1196H40V1900H-20zM2008 1206H2068V1900H2008z"/>` + [...'fmy'].map(c => p(a[c], c)).join('') + eyes(a); },
 };
 all('[data-art]').forEach(s => draw[s.dataset.art](s));
 
@@ -99,7 +86,7 @@ function buildWall(){
   for (let i = 1; i <= 5; i++){
     const y = feet - foot * i / 2, big = i % 2 === 0, inset = big ? (small ? 38 : 46) : (small ? 20 : 26); if (y < 0) break;
     let d = '', on = false; for (let x = L + inset; x <= R - inset; x += 8){ const q = [x, y + Math.sin(x / 60 + i) * 1.5]; if (free(...q)){ d += (on ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); on = true; } else on = false; } chart += d;
-    if (big) for (const x of [L + 14, R - 14]) if (free(x, y)) words += `<text x="${x}" y="${y + 7}">${i / 2} ft</text>`;
+    if (big) for (const x of [L + 16, R - 16]) if (free(x, y)) words += `<text x="${x}" y="${y + 7}">${i / 2} ft</text>`;
   }
   const fy = feet - (small ? 16 : 26); let floor = `M-20 ${H + 20}`; for (let x = -20; x <= W + 20; x += 20){ const u = (x - W / 2) / (W / 2); floor += `L${x} ${(fy - u * u * (small ? 12 : 26) + Math.sin(x / 70) * 1.5).toFixed(1)}`; }
   // light through a barred window, thrown across the wall behind him
@@ -143,7 +130,7 @@ function aimLight(){
   lens.style.transform = `translate3d(${x - r}px,${y - r}px,0)`; lit.style.transform = `translate3d(${r - x}px,${r - y}px,0)`;
   halo.style.transform = `translate3d(${x - light.ring}px,${y - light.ring}px,0)`; beamTo(beam, light.W * .47, -90, x, y, r);
 }
-const TAG = {on: 'Subject 001  jailcat  $JAIL', off: 'Searching'};
+const TAG = {on: '<span>Subject 001</span><span>jailcat</span><span>$JAIL</span>', off: 'Searching'};
 const heroEyes = pupils('.wall'); castShadow = lit.querySelector('.cast');
 function heroFrame(t, dt){
   let tx, ty, pace = 2.4;
@@ -158,20 +145,17 @@ function heroFrame(t, dt){
   const b = night.getBoundingClientRect(); lamp1.x = b.left + light.x; lamp1.y = b.top + light.y; gaze(heroEyes, lamp1, light.wide);
   const k = 1400 / Math.max(1, light.H); castShadow.setAttribute('transform', `translate(${clamp(-190, (headAt[0] - light.x) * k * .3 + 44, 190).toFixed(1)} ${clamp(-60, (headAt[1] - light.y) * k * .12 + 22, 80).toFixed(1)})`);
 }
-function setLock(on){ if (wall.classList.contains('locked') === on && setLock.done) return; setLock.done = true; wall.classList.toggle('locked', on); all('.tag').forEach(e => e.textContent = on ? TAG.on : TAG.off); }
+function setLock(on){ if (wall.classList.contains('locked') === on && setLock.done) return; setLock.done = true; wall.classList.toggle('locked', on); all('.tag').forEach(e => e.innerHTML = on ? TAG.on : TAG.off); }
 
-function alarm(t){ replay(wall, 'alarm'); light.held = t + 3.6; }
+function alarm(t){ light.held = t + 3.6; } // the light snaps back to him
 let now = 0;
 wall.addEventListener('click', e => {
   const c = e.target.closest('[data-cam-to]');
-  if (c && c.dataset.camTo !== wall.dataset.cam){ wall.dataset.cam = c.dataset.camTo; replay($('static'), 'on'); spot(); light.held = now + 1.6; }
+  if (c && c.dataset.camTo !== wall.dataset.cam){ wall.dataset.cam = c.dataset.camTo; spot(); light.held = now + 1.6; }
   if (e.target.closest('[data-rewind]')) return opening();
   if (e.target.closest('.hole')){ replay(wall, 'hit'); alarm(now); }
   if (e.target.closest('.subject')){ all('.subject', wall).forEach(s => { replay(s, 'poked'); s.classList.add('talking'); }); clearTimeout(alarm.t); alarm.t = setTimeout(() => all('.subject', wall).forEach(s => s.classList.remove('talking')), 1500); alarm(now); }
 });
-const two = n => String(n).padStart(2, '0');
-function tick(){ const d = new Date(); all('.clock').forEach(c => c.innerHTML = `<b>${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} </b>${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`); }
-tick(); setInterval(tick, 1000);
 const wallWatch = new ResizeObserver(buildWall); wallWatch.observe(night); document.fonts?.ready.then(buildWall);
 
 /* ---------- free jail cat: ten sacks of supply, nine of them inside with him ---------- */
@@ -196,7 +180,7 @@ function drawCell(){
   art.innerHTML = `<path d="M${cx - 18} ${top - 16}H${right + 20}V${floor + 34}H${cx - 16}Z" fill="#a8a2a0" stroke="#050505" stroke-width="12" stroke-linejoin="round"/><path d="M${cx + 14} ${top + 18}L${right - 12} ${top + 14}V${floor + 4}H${cx + 12}Z" fill="#17140f" stroke="#050505" stroke-width="10" stroke-linejoin="round"/>
     <path d="M${cx + w * .36} ${top + 60 * k}h${w * .26}v${104 * k}h${-w * .26}z" fill="#fdc90b" stroke="#050505" stroke-width="9"/><path d="M${cx + w * .425} ${top + 60 * k}v${104 * k}M${cx + w * .49} ${top + 60 * k}v${104 * k}M${cx + w * .555} ${top + 60 * k}v${104 * k}" stroke="#050505" stroke-width="13"/>
     ${small ? `<path d="M0 ${H - 34}H${W}" stroke="#050505" stroke-width="10" stroke-linecap="round"/>` : `<path d="M${right + 20} ${floor + 4}H${W + 24}" stroke="#050505" stroke-width="11" stroke-linecap="round"/>`}
-    <g id="backs"></g><g id="him"><g transform="translate(${cx + 561 * k} ${floor + 4}) scale(${.5 * k}) translate(-1000 -1690)"><g class="holding">${RIG.svg(RIG.stand({arms: 'hold'}))}${eyes(ART.sheet, .9)}</g><g class="cheering"><g class="hops">${RIG.svg(RIG.stand({arms: 'cheer'}))}${eyes(ART.sheet, .9)}${ART.sheet.mouth.map(([c, d]) => p(d, c)).join('')}</g></g></g></g><g id="front"></g>
+    <g id="backs"></g><g id="him"><g transform="translate(${cx + 561 * k} ${floor + 4}) scale(${.5 * k}) translate(-1000 -1690)"><g class="holding">${RIG.svg(RIG.stand({arms: 'hold'}))}${eyes(ART.sheet)}</g><g class="cheering"><g class="hops">${RIG.svg(RIG.stand({arms: 'cheer'}))}${eyes(ART.sheet)}${ART.sheet.mouth.map(([c, d]) => p(d, c)).join('')}</g></g></g></g><g id="front"></g>
     <g id="held" transform="translate(${cx + 561 * k} ${floor + 4}) scale(${.5 * k}) translate(-1000 -1690)">${RIG.svg(RIG.hands(1376, 152))}</g><clipPath id="inside"><path d="M${cx + 6} ${top + 2}H${W + 40}V${H}H${cx + 6}Z"/></clipPath><g id="barsg" clip-path="url(#inside)"></g>
     <g transform="translate(${jar[0]} ${jar[1]}) scale(${jar[2]})"><path d="M-84 0V-150Q-84-176-60-182V-200H60V-182Q84-176 84-150V0Z" fill="#fff" fill-opacity=".5" stroke="#050505" stroke-width="11" stroke-linejoin="round"/><g id="coins">${coins.join('')}</g><path d="M-84-158H84V-110H-84Z" fill="#050505"/><text y="-122" font-size="40" style="fill:#fdc90b">devs</text></g>`;
   $('barsg').innerHTML = Array.from({length: bars}, (_, i) => { const x = cx + gapX * (i + 1), mid = (top + floor) / 2 + (i % 2 ? 40 : -30), t = caps[i] ? `<g transform="translate(${x} ${top + 120 * k}) rotate(${i % 2 ? 5 : -6})"><path d="M-66-30H66V32H-66Z" fill="#f6f1e4" stroke="#050505" stroke-width="8" stroke-linejoin="round"/><text y="13" font-size="34"></text></g>` : '', q = 21 * Math.max(k, .82);
@@ -220,21 +204,15 @@ function setCell(move){
   him.classList.toggle('free', free); $('held').style.display = free ? 'none' : '';
   cell.classList.toggle('empty', free);
   $('hit').textContent = free ? 'Lock him back up' : step ? 'Hit the next one' : 'Hit a milestone';
-  const left = bars - step; $('count2').textContent = free ? 'He’s out. That’s the whole plan.' : step === real && !step ? 'Try it and see what a milestone does.' : `${left} ${left === 1 ? 'bar' : 'bars'} to go.`;
+  const left = bars - step; $('count2').textContent = free ? 'He’s out' : `${left} ${left === 1 ? 'bar' : 'bars'} to go`;
 }
-function slamShut(){ // sacks stack up, then the bars come down one at a time
-  if (still || !lay) return; const fall = (e, h, ms, wait, squash) => e.animate([{translate: `0 ${-h}px`, opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)'}, {opacity: 1, offset: .04}, {translate: '0 0', offset: .74}, {translate: `0 ${-squash}px`, offset: .86}, {translate: '0 0'}], {duration: ms, delay: wait, fill: 'backwards'});
-  const keep = $('backs'); keep.setAttribute('clip-path', 'url(#inside)'); setTimeout(() => keep.removeAttribute('clip-path'), 1300); // nothing falls in from outside the cell
-  [...all('#backs .sack')].sort((x, y) => parseFloat(y.style.transform.split(',')[1]) - parseFloat(x.style.transform.split(',')[1])).forEach((s, i) => fall(s, 760, 460, 120 + i * 55, 14));
-  all('.rod').forEach((r, i) => { const wait = 700 + i * 130; fall(r, 900, 300, wait, 10); if (i >= step) setTimeout(() => replay(cell, 'clang'), wait + 215); });
-}
-step = real; if (caps.length) $('fine').textContent = 'Each tag on the bars is a market cap. Read the contract before you buy.';
+step = real; if (caps.length) $('fine').textContent = 'Each tag on the bars is a market cap. Read the contract before you buy';
 $('hit').onclick = () => { const up = step < bars; step = up ? step + 1 : real === bars ? 0 : real; if (up) replay(cell, 'clang'); setCell(true); };
 let cellW = 0; const cellWatch = new ResizeObserver(() => { const small = innerWidth < 781; if (!lay || lay.small !== small) drawCell(); }); cellWatch.observe(cell);
 
 /* ---------- under the lamp ---------- */
 $('lamp').innerHTML = `<ellipse class="spill" cy="1452" rx="640" ry="88" fill="#a37d0c"/>
-  <g class="swing"><g class="cone"><path fill="#4a390a" d="M-110 60L-590 1450Q0 1536 590 1450L110 60z"/><path fill="#7d610c" d="M-60 60L-350 1476Q0 1512 350 1476L60 60z"/></g><path stroke="#5a5040" stroke-width="9" d="M0-900V-60"/><path fill="#fff3b8" d="M-62 50a62 44 0 0 0 124 0z"/><path fill="#fdc90b" stroke="#050505" stroke-width="10" stroke-linejoin="round" d="M-34-78H34L48-34C116-20 158 14 172 62H-172C-158 14-116-20-48-34z"/></g>`;
+  <g class="swing"><g class="cone"><path fill="#4a390a" d="M-110 60L-590 1450Q0 1536 590 1450L110 60z"/><path fill="#7d610c" d="M-60 60L-350 1476Q0 1512 350 1476L60 60z"/></g><path stroke="#5a5040" stroke-width="9" d="M0-190V-60"/><path fill="#fff3b8" d="M-62 50a62 44 0 0 0 124 0z"/><path fill="#fdc90b" stroke="#050505" stroke-width="10" stroke-linejoin="round" d="M-34-78H34L48-34C116-20 158 14 172 62H-172C-158 14-116-20-48-34z"/></g>`;
 const LINES = ['lawyer.', 'i’m 90% innocent.', 'what salmon.', 'i was home all night. i don’t have a home.', 'the tape is medical.', 'ask the goose.', 'meow is not a confession.'];
 let said = 0, hush;
 $('talk').onclick = () => {
@@ -259,7 +237,7 @@ $('film').innerHTML = `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="
   <path class="red" fill="url(#red)" d="M-700 0H226V900H-700z"/><path class="blue" fill="url(#blue)" d="M1316 0H2300V900H1316z"/>
   <g fill="#090805">${[[-20,300,-38,330],[-10,360,-14,430],[-30,430,8,420],[-10,520,-26,400],[-20,600,12,360],[-20,690,-18,390],[10,760,16,330],[-10,840,-34,400],[60,220,-58,240]].map(a => leaf(...a)).join('')}</g>
   <g id="goose" class="talker">${fringe(GOOSE)}</g>
-  <g id="perp" class="talker" hidden><g transform="translate(-338 -257) scale(.92)">${fringe(ART.sheet.sil)}${eyes(ART.sheet, .4)}</g>
+  <g id="perp" class="talker" hidden><g transform="translate(-338 -257) scale(.92)">${fringe(ART.sheet.sil)}${eyes(ART.sheet)}</g>
     <g id="fish">${fringe(ARM, 1)}<g transform="translate(-22 -28) scale(.88)">${fringe(FISH)}<circle cx="1180" cy="552" r="9" fill="${INK.y}"/><path id="tie" fill="${INK.y}" stroke="#030303" stroke-width="5" stroke-linejoin="round" d="M1222 596l30 2-7 22 18 62-24 26-22-28 14-62z"/></g></g></g>`;
 const TAPE = [['goose','Anonymous','There was crime everywhere.'],['goose','Anonymous','A cat did it. He had a ski mask on.'],['goose','Officer','Can you describe the cat?'],['goose','Anonymous','I just did.'],
   ['perp','jailcat','Never seen that goose in my life.'],['goose','Anonymous','He took my salmon.'],['perp','jailcat','What salmon.'],['perp','Officer','Sir, you are holding a salmon.','fish'],['perp','jailcat','This is my lawyer.','fish tie']];
@@ -272,7 +250,7 @@ function type(text, n){ // the whole line keeps its place while it types, so not
 function roll(quiet){
   const [who, name, text, props = ''] = TAPE[at]; $('perp').removeAttribute('hidden');
   vis('goose', who === 'goose'); vis('perp', who === 'perp'); vis('fish', props.includes('fish')); vis('tie', props.includes('tie'));
-  $('who').textContent = name; $('count').textContent = `${at + 1} of ${TAPE.length}`; $('next').textContent = at === TAPE.length - 1 ? 'Rewind' : 'Next';
+  $('who').textContent = name; $('count').textContent = `${at + 1} of ${TAPE.length}`; $('next').textContent = at === TAPE.length - 1 ? 'Start over' : 'Next';
   if (!quiet) $('read').textContent = `${name}: ${text}`; type(text, quiet || still ? text.length : 0);
 }
 $('witness').onclick = () => { started = true; if (typing) return type(TAPE[at][2], TAPE[at][2].length); at = (at + 1) % TAPE.length; roll(); }; roll(true);
@@ -305,16 +283,16 @@ function yardFrame(t, dt){
   run.t += dt; const held = Date.now() - look.t < 2600 && look.on === 'yard', b = yard.getBoundingClientRect();
   const to = held ? look.x - b.left : run.W * (.47 + .4 * Math.sin(run.t * .62 + .3)); run.lx += (to - run.lx) * (1 - Math.exp(-dt * (held ? 9 : 3)));
   if (run.out){ run.out += dt * 2.4; if (run.out > 1){ run.out = 1; if ((run.wait -= dt) < 0){ run.out = 0; run.x = -run.cw; } } }
-  else if (!run.seen){ run.x += dt * Math.max(74, run.cw * 1.5); run.step += dt * 17; if (run.x > run.door){ run.out = .01; run.wait = 1.4; run.free++; $('tally').textContent = `Escapes since you got here: ${run.free}`; replay(door, 'gone'); } }
+  else if (!run.seen){ run.x += dt * Math.max(74, run.cw * 1.5); run.step += dt * 17; if (run.x > run.door){ run.out = .01; run.wait = 1.4; run.free++; $('tally').hidden = false; $('tally').textContent = `· ${run.free} ${run.free === 1 ? 'escape' : 'escapes'} so far`; replay(door, 'gone'); } }
   paintYard(dt);
 }
 const yardWatch = new ResizeObserver(buildYard); yardWatch.observe(yard);
 
 /* ---------- one clock for everything that moves, only while it is on screen ---------- */
 const onScreen = new Set(), watcher = new IntersectionObserver(es => es.forEach(e => onScreen[e.isIntersecting ? 'add' : 'delete'](e.target))); watcher.observe(wall); watcher.observe(yard);
-const slowEyes = [...pupils('.model'), ...pupils('#film'), ...pupils('.face')], tapes = all('.tape');
+const slowEyes = [...pupils('.model'), ...pupils('#film'), ...pupils('.face')];
 let queued = false;
-function rest(){ queued = false; gaze(slowEyes, look); gaze(cellEyes, look); if (!still) tapes.forEach((s, i) => { const y = s.parentNode.getBoundingClientRect().top; s.style.transform = `translateX(${(clamp(-1, y / innerHeight, 1) * (i % 2 ? -1 : 1) * 7).toFixed(2)}vw)`; }); }
+function rest(){ queued = false; gaze(slowEyes, look); gaze(cellEyes, look); }
 const ask = () => { if (!queued){ queued = true; requestAnimationFrame(rest); } };
 const seen = e => { look.x = e.clientX; look.y = e.clientY; look.t = Date.now(); look.on = e.target.closest?.('.wall') ? 'wall' : e.target.closest?.('.yard') ? 'yard' : ''; ask(); };
 for (const n of ['pointermove', 'pointerdown']) addEventListener(n, seen, {passive: true});
@@ -324,11 +302,10 @@ if (still){ setLock(true); requestAnimationFrame(() => { heroFrame(0, 0); run.lx
 else {
   let last = 0;
   requestAnimationFrame(function frame(ms){ const dt = Math.min(.05, (ms - last) / 1000); last = ms; now += dt; if (onScreen.has(wall)) heroFrame(now, dt); if (onScreen.has(yard)) yardFrame(now, dt); requestAnimationFrame(frame); });
-  setInterval(() => { if (Date.now() - look.t > 4000 && !document.hidden){ look.x = Math.random() * innerWidth; look.y = Math.random() * innerHeight; ask(); } }, 1700);
 }
 
 /* ---------- mugshots ---------- */
-const WALLS = [['Crimepad gold','#12110f'],['Pale yellow','#f3eca0'],['Brick','#e6dcda'],['White','#ffffff'],['Salmon','#f59a83'],['Tape yellow','#fdc90b']];
+const WALLS = [['Night','#12110f'],['Pale yellow','#f3eca0'],['Brick','#e6dcda'],['White','#ffffff'],['Salmon','#f59a83'],['Tape yellow','#fdc90b']];
 const FITS = ['Own fur','County orange','Stripes'];
 const CHARGES = ['holding 90% of the supply','grand theft salmon','loitering with whiskers','knocked it off the table','breaking, entering, napping','impersonating a smaller cat','aggravated purring','bit the hand that fed him','3 a.m. zoomies, repeat offender','tampering with a cardboard box','bought the top, twice','resisting a bath','staring at a wall, menacingly'];
 $('walls').innerHTML = WALLS.map(([n, c], i) => `<span class="pick sw" style="--c:${c}"><input type="radio" name="wall" id="w${i}" value="${i}" ${i ? '' : 'checked'}><label for="w${i}">${n}</label></span>`).join('');
@@ -340,7 +317,6 @@ function fit(text, weight, size, max){ do g.font = `${weight} ${size}px ${FONT}`
 function shoot(){
   const S = 1200, wallC = WALLS[+$('form').elements.wall.value][1], suit = +$('form').elements.fit.value, night = wallC === '#12110f', name = $('name').value.trim() || 'no name given', charge = $('charge').value.trim() || 'under review', a = ART.sheet;
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = wallC; g.fillRect(0, 0, S, S);
-  if (night) for (const [x, y, r, o] of [[60, 20, 700, .5], [1180, 1080, 980, .95]]){ const h = g.createRadialGradient(x, y, 0, x, y, r); h.addColorStop(0, `rgba(253,190,11,${o})`); h.addColorStop(1, 'rgba(253,190,11,0)'); g.fillStyle = h; g.fillRect(0, 0, S, S); }
   // height chart
   g.strokeStyle = g.fillStyle = night ? '#f6cf1c' : INK.k; g.globalAlpha = .5; g.lineCap = 'round';
   for (let i = 0, y = 70; y < S; y += 74, i++){
@@ -361,7 +337,6 @@ function shoot(){
   g.fillStyle = INK.y; fit(charge, 700, 46, 640); g.fillText(charge, 0, 84);
   RIG.paint(g, [RIG.fist(-404, 0, .92, 0, 4), RIG.fist(404, 0, .92, 1, -4)], INK);
   g.restore();
-  g.fillStyle = g.createPattern(paper, 'repeat'); g.fillRect(0, 0, S, S);
 }
 $('form').addEventListener('input', shoot);
 $('shuffle').onclick = () => { const now = $('charge').value, rest = CHARGES.filter(c => c !== now); $('charge').value = rest[Math.random() * rest.length | 0]; shoot(); replay($('photo'), 'flash'); };
@@ -377,20 +352,16 @@ async function save(filename, blob){
 }
 $('form').onsubmit = e => {
   e.preventDefault(); replay($('photo'), 'flash'); const file = `jailcat-${($('name').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) || 'mugshot'}.png`;
-  cv.toBlob(b => save(file, b).then(() => $('saved').textContent = 'He’s in the system.', () => $('saved').textContent = 'Couldn’t save it here. Right-click or hold the photo to keep it.'));
+  cv.toBlob(b => save(file, b).then(() => $('saved').textContent = 'He’s in the system', () => $('saved').textContent = 'Couldn’t save it here. Hold the photo to keep it'));
 };
 const SHELF = [['Banner','jailcat-banner.jpg'],['PFP','jailcat-pfp.jpg'],['Talking cat','jailcat-sheet.jpg'],['Silent cat','jailcat-sheet-silent.jpg'],['Wordmark','jailcat-wordmark.svg']];
-$('chalk').setAttribute('viewBox', '560 320 900 1400'); $('chalk').innerHTML = `<path d="${ART.sheet.sil}"/>`;
-$('shelf').innerHTML = SHELF.map(([n, f], i) => `<figure><b class="mark" aria-hidden="true">${i + 1}</b><img src="art/${f}" alt="${n}" loading="lazy" ${f.endsWith('svg') ? 'class="word"' : ''}><figcaption>${n}<a href="art/${f}" download="${f}" aria-label="Save ${n}">Save</a></figcaption></figure>`).join('');
+$('shelf').innerHTML = SHELF.map(([n, f]) => `<figure><img src="art/${f}" alt="${n}" loading="lazy" ${f.endsWith('svg') ? 'class="word"' : ''}><figcaption>${n}<a href="art/${f}" download="${f}" aria-label="Save ${n}">Save</a></figcaption></figure>`).join('');
 $('shelf').onclick = e => { const a = e.target.closest('a'); if (!a || !viewer) return; e.preventDefault(); fetch(a.getAttribute('href')).then(r => r.blob()).then(b => save(a.download, b)).then(() => a.textContent = 'Saved', () => a.textContent = 'Not saved'); };
-/* ---------- entrances: every section arrives once, in its own way ---------- */
-function split(h, letters){ const text = h.textContent; h.setAttribute('aria-label', text); h.innerHTML = text.split(' ').map(w => `<span class="w" aria-hidden="true">${letters ? [...w].map(c => `<span class="c">${c}</span>`).join('') : `<span class="c">${w}</span>`}</span>`).join(' '); all('.c', h).forEach((c, i) => c.style.setProperty('--i', i)); }
+/* ---------- entrances: every section fades in once, the same way ---------- */
 if (!still && 'IntersectionObserver' in window){
-  split(document.querySelector('.free h2'), true); for (const q of ['.silent h2', '.booking h2', '.top h2', '.plan h2', '.foot h2']) split(document.querySelector(q));
-  all('.shelf figure').forEach((f, i) => f.style.setProperty('--i', i)); all('form > *').forEach((f, i) => f.style.setProperty('--i', i));
-  const act = {free: slamShut, witness(){ if (!started){ started = true; setTimeout(() => roll(), 650); } }, escape(){ run.x = -run.cw; }, mugshot(){ setTimeout(() => replay($('photo'), 'flash'), 520); }};
-  const door = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; door.unobserve(e.target); e.target.classList.remove('unseen'); e.target.classList.add('go'); act[e.target.id]?.(); }), {rootMargin: '0px 0px -26% 0px'});
-  all('.free, .silent, .scene, .booking, .locker, .escape, footer').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .8) return; s.classList.add('unseen'); door.observe(s); });
+  const parts = {free: 'h2, .cell, .terms, .fine', silent: 'h2, .stage, .say', scene: '#film, .sub, .ctl', booking: '.photo, form', locker: '.top, .shelf', escape: '.plan, .yard', foot: '.foot, .face'}, begin = {witness(){ if (!started){ started = true; setTimeout(() => roll(), 400); } }, escape(){ run.x = -run.cw; }};
+  const door = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; door.unobserve(e.target); e.target.classList.replace('unseen', 'go'); begin[e.target.id]?.(); }), {rootMargin: '0px 0px -20% 0px'});
+  all('main > section, footer').forEach(s => { all(parts[s.classList[0]] || parts.foot, s).forEach((e, i) => { e.classList.add('in'); e.style.setProperty('--i', i); }); if (s.getBoundingClientRect().top < innerHeight * .8) return; s.classList.add('unseen'); door.observe(s); });
   if (location.hash) document.querySelector(location.hash)?.classList.replace('unseen', 'go');
 }
 rest();
@@ -399,7 +370,7 @@ rest();
 let settle = 0;
 function opening(){
   scrollTo({top: 0, behavior: 'instant'}); clearTimeout(settle); all('.subject', wall).forEach(s => s.classList.remove('poked', 'talking')); wall.classList.remove('land', 'alarm', 'hit'); wall.dataset.cam = '1'; spot(); wall.classList.add('dark');
-  INTRO.play($('intro'), {land(){ look.on = ''; [light.x, light.y] = headAt; light.held = now + 3.4; wall.classList.remove('dark'); wall.classList.add('land'); settle = setTimeout(() => wall.classList.remove('land'), 2600); }});
+  INTRO.play($('intro'), {land(){ look.on = ''; [light.x, light.y] = headAt; light.held = now + 3.4; wall.classList.remove('dark'); wall.classList.add('land'); settle = setTimeout(() => wall.classList.remove('land'), 1600); }});
 }
 if (still || location.hash) $('intro').hidden = true; else opening();
 }

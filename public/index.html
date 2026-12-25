@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="art/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,600;100,700;125,800&family=Shantell+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Shantell+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
   <symbol id="pad" viewBox="0 0 100 100"><g clip-path="url(#padclip)" fill="#f6cf1c"><path d="M0 0H31L0 31z"/><path d="M65 0H97L0 97V65z"/><path d="M100 30V63L63 100H30z"/></g></symbol>
 </defs></svg>
 
-<div class="intro" id="intro" aria-hidden="true"><span class="wait"><i></i><i></i></span><canvas></canvas></div>
+<div class="intro" id="intro" aria-hidden="true"><canvas></canvas></div>
 <noscript><style>.intro{display:none}</style></noscript>
 
 <header class="wall" id="top" data-cam="1">
@@ -41,67 +41,58 @@
     <svg class="scrawl s3" viewBox="0 0 190 70" aria-hidden="true"><path d="M8 8L14 62M26 6L30 62M44 9L46 63M62 6L63 61M2 52L74 18M104 8L108 61M122 6L124 62M140 9L143 60M158 6L160 61M96 50L170 20"/></svg>
     <nav data-gap aria-label="Main">
       <a href="#free">Free him</a>
-      <a href="#witness">Witness</a>
+      <a class="minor" href="#witness">Witness</a>
       <a href="#mugshot">Mugshots</a>
-      <a href="#evidence">Evidence</a>
+      <a class="minor" href="#evidence">Evidence</a>
       <span data-links></span>
     </nav>
-    <div class="hud">
-      <span class="rec" data-gap><i></i>Rec</span>
-      <span class="cams" data-gap><button data-cam-to="1">Cam 1</button><button data-cam-to="2">Cam 2</button><button data-rewind>Rewind</button></span>
-      <time class="clock" data-gap></time>
-    </div>
     <div class="hero">
-      <h1 data-gap><span class="spray">free</span> <img src="art/jailcat-wordmark.svg" alt="jailcat" width="1980" height="720"></h1>
+      <div class="words">
+        <h1 data-gap><span class="spray">free</span> <img src="art/jailcat-wordmark.svg" alt="jailcat" width="1980" height="720"></h1>
+        <div class="pitch" data-gap>
+          <p class="lead">He got locked up with 90% of the supply. Let’s get him out.</p>
+          <a class="on" href="#escape"><span>Launching on <span class="pad"><svg aria-hidden="true"><use href="#pad"/></svg><b>crimepad</b></span> on Base</span></a>
+        </div>
+        <div class="row" data-gap data-actions="hero"></div>
+      </div>
       <div class="room">
         <button class="subject" aria-label="Poke the suspect"><svg data-art="subject"></svg>
-          <span class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="tag"></b></span></button>
-        <svg class="dust" viewBox="0 0 640 130" aria-hidden="true"><path d="M250 122H44C10 122 2 88 34 80C26 48 70 34 90 58C104 24 158 28 162 64C190 48 218 66 212 90C236 88 252 100 250 122Z"/><path d="M390 122H596C630 122 638 88 606 80C614 48 570 34 550 58C536 24 482 28 478 64C450 48 422 66 428 90C404 88 388 100 390 122Z"/></svg>
+          <span class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tag"></span></span></button>
         <button class="hole" aria-label="Rattle the bars"><svg data-art="hole"></svg></button>
-      </div>
-      <div class="pitch" data-gap>
-        <p>He got locked up with 90% of the supply. Let’s get him out.</p>
-        <div class="row">
-          <button class="btn" data-ca>Copy CA</button>
-          <a class="btn alt" data-buy>Buy $JAIL</a>
-        </div>
-        <a class="on" href="#escape"><svg aria-hidden="true"><use href="#pad"/></svg><span>Launching on <b>crimepad</b>, on Base</span></a>
+        <div class="cams" data-gap><button data-cam-to="1">Line-up</button><button data-cam-to="2">Cell</button><button data-rewind>Replay intro</button></div>
       </div>
     </div>
   </div>
-  <i class="siren"></i><i class="siren two"></i>
   <i class="beam" id="beam"></i><i class="halo" id="halo"></i>
   <div class="lens" id="lens" aria-hidden="true"><div class="lit" id="lit"></div></div>
-  <i class="static" id="static"></i>
   <svg class="tape" data-tape="7" aria-hidden="true"></svg>
 </header>
 
 <main>
 <section class="free" id="free">
-  <h2>Free jail cat.</h2>
+  <h2>Free jail cat</h2>
   <div class="yardstick">
     <div class="cell" id="cell"><svg id="cellart" role="img" aria-label="jailcat in a cell with nine of ten sacks of the supply. The tenth sack is outside, next to a jar for the devs."></svg></div>
     <div class="terms">
-      <p>90% of the $JAIL supply is locked up with him. Every milestone takes out a bar and lets some of it go.</p>
-      <p>Devs get paid in WETH each time, instead of selling their bags.</p>
+      <p>90% of the $JAIL supply is locked up with him. Every milestone takes out a bar and lets some of it go. Devs get paid in WETH each time, instead of selling their bags.</p>
       <div class="act">
         <button class="btn dark" id="hit">Hit a milestone</button>
         <p id="count2" role="status"></p>
       </div>
     </div>
   </div>
-  <p class="fine" id="fine">This is the proposed contract. The milestones go up here once they’re final.</p>
+  <p class="fine" id="fine">This is the proposed contract. The milestones go up here once they’re final</p>
 </section>
 
 <section class="silent" id="cat">
-  <h2>He has the right to remain silent.</h2>
+  <h2>He has the right to remain silent</h2>
   <div class="stage">
     <svg class="lamp" id="lamp" viewBox="-800 0 1600 1500" aria-hidden="true"></svg>
     <svg class="model" data-art="sheet" role="img" aria-label="jailcat standing under a lamp, with hand-drawn labels: ski mask, caution tape"></svg>
     <p class="bubble" id="bubble" role="status"></p>
   </div>
   <div class="say">
-    <p>So far he’s using it. Lean on him a little and see what you get.</p>
+    <p class="lead">So far he’s using it. Lean on him a little and see what you get.</p>
     <button class="btn" id="talk">Make him talk</button>
   </div>
 </section>
@@ -110,55 +101,46 @@
   <svg id="film" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="sub" aria-hidden="true"><b id="who">Anonymous</b><p id="line">There was crime everywhere.</p></div>
   <p class="sr" id="read" aria-live="polite"></p>
-  <div class="ctl"><span id="count"></span><button id="next">Next</button></div>
+  <div class="ctl"><span id="count"></span><button class="btn" id="next">Next</button></div>
 </section>
 
 <section class="booking" id="mugshot">
   <div class="photo" id="photo"><canvas id="shot" width="1200" height="1200" tabindex="0" role="img" aria-label="Your jailcat mugshot. Click to choose where he looks."></canvas></div>
   <form id="form">
-    <h2>Get him booked.</h2>
-    <p>Fill in the board, pick a wall, then click the photo to choose where he looks.</p>
-    <label for="name">Name</label>
-    <input id="name" maxlength="16" value="jailcat" autocomplete="off" spellcheck="false">
-    <label for="charge">Charge</label>
-    <div class="join">
-      <input id="charge" maxlength="34" value="holding 90% of the supply" autocomplete="off">
-      <button type="button" id="shuffle">New charge</button>
-    </div>
-    <fieldset><legend>Wall</legend><div class="row" id="walls"></div></fieldset>
-    <fieldset><legend>Outfit</legend><div class="row" id="fits"></div></fieldset>
-    <fieldset><legend>Extras</legend><div class="row">
+    <h2>Get him booked</h2>
+    <p class="lead">Fill in the board and pick a wall. Tap the photo to choose where he looks.</p>
+    <div class="field"><label for="name">Name</label>
+      <input id="name" maxlength="16" value="jailcat" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><label for="charge">Charge</label>
+      <div class="join"><input id="charge" maxlength="34" value="holding 90% of the supply" autocomplete="off"><button type="button" class="btn alt" id="shuffle">New charge</button></div></div>
+    <fieldset><legend>Wall</legend><div class="picks" id="walls"></div></fieldset>
+    <fieldset><legend>Outfit</legend><div class="picks" id="fits"></div></fieldset>
+    <fieldset><legend>Extras</legend><div class="picks">
       <span class="pick"><input type="checkbox" id="mouth"><label for="mouth">Talking</label></span>
       <span class="pick"><input type="checkbox" id="bars"><label for="bars">Behind bars</label></span>
     </div></fieldset>
-    <button class="btn dark" id="save">Save the mugshot</button>
-    <p class="note" id="saved" role="status"></p>
+    <div class="send"><button class="btn dark" id="save">Save the mugshot</button><p id="saved" role="status"></p></div>
   </form>
 </section>
 
 <section class="locker" id="evidence">
-  <svg class="chalk" id="chalk" aria-hidden="true"></svg>
   <div class="top">
-    <h2>What he left behind.</h2>
-    <p>Original drawings, full size. Take what you need, nobody’s watching.</p>
+    <h2>What he left behind</h2>
+    <p class="lead">Original drawings, full size. Take what you need, nobody’s watching.</p>
   </div>
   <div class="shelf" id="shelf"></div>
 </section>
 
 <section class="escape" id="escape">
-  <svg class="tape" data-tape="31" aria-hidden="true"></svg>
   <div class="plan">
-    <h2>He’s breaking out on crimepad.</h2>
-    <p>$JAIL launches on crimepad, on Base. Keep the light on him and he stays put. Look away and he’s gone.</p>
-    <div class="row">
-      <a class="btn" data-buy>Buy $JAIL</a>
-      <a class="btn alt" data-href="crimepad" hidden>crimepad on X</a>
-    </div>
-    <p class="tally" id="tally">Escapes since you got here: 0</p>
+    <h2>He’s breaking out on crimepad</h2>
+    <p class="lead">$JAIL launches on crimepad, on Base. <span id="when">The contract address and buy link open here at launch.</span></p>
+    <div class="row" data-actions="escape"></div>
+    <p class="tally">Keep the light on him and he stays put <span id="tally" hidden></span></p>
   </div>
   <div class="yard" id="yard">
     <svg id="fence" aria-hidden="true"></svg>
-    <div class="door" id="door"><i></i><i></i><i></i><p><svg aria-hidden="true"><use href="#pad"/></svg>crimepad</p></div>
+    <div class="door" id="door"><i></i><i></i><p class="pad"><svg aria-hidden="true"><use href="#pad"/></svg><b>crimepad</b></p></div>
     <i class="ray" id="ray"></i><i class="pool" id="pool"></i>
     <svg class="runner" id="runner" data-art="runner" aria-hidden="true"></svg>
   </div>
@@ -167,8 +149,8 @@
 
 <footer>
   <div class="foot">
-    <h2>If you see him, say nothing.</h2>
-    <nav aria-label="Footer"><a href="#top">Back to the line-up</a><a data-href="crimepad" hidden>crimepad</a><span data-links></span></nav>
+    <h2>If you see him, say nothing</h2>
+    <nav aria-label="Footer"><a href="#top">Back to the line-up</a><a data-href="crimepad" hidden>crimepad on X</a><span data-links></span></nav>
     <p>jailcat is a cartoon cat and $JAIL is a meme. Treat anything with his face on it accordingly.</p>
   </div>
   <i class="disc"></i>
