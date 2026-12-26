@@ -73,6 +73,7 @@ h1{grid-area:2/1;position:relative;margin:0}h1 img{width:100%;height:auto}
 .lit .spray{color:#c22a18}
 .pitch{position:relative;grid-area:3/1;padding:clamp(10px,2vw,26px) 0 0 2%;display:grid;gap:18px;justify-items:start}
 .pitch>p:first-child{font-size:clamp(19px,1.9vw,25px);line-height:1.35;max-width:24em;font-weight:700;text-wrap:balance}
+.addr{font:600 14px/1.4 var(--hud);letter-spacing:.01em;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .on{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:clamp(18px,1.6vw,22px);font-weight:700;text-decoration:none}
 .on svg{flex:none;width:34px;height:34px}
 .on span{text-wrap:balance}.on:hover span{text-decoration:underline}

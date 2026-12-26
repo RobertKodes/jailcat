@@ -12,7 +12,7 @@ all('[data-links]').forEach(s => { for (const [k, n] of [['x','X'],['telegram','
 all('[data-href]').forEach(a => { if (web(SITE[a.dataset.href])){ a.href = SITE[a.dataset.href]; a.hidden = false; } });
 const soon = e => { const t = document.createElement('small'); t.textContent = 'soon'; e.append(t); };
 all('[data-buy]').forEach(a => web(SITE.buy) ? a.href = SITE.buy : (a.setAttribute('role', 'link'), a.setAttribute('aria-disabled', 'true'), a.style.cursor = 'default', soon(a)));
-if (!SITE.contract) all('[data-ca]').forEach(soon);
+if (!SITE.contract) all('[data-ca]').forEach(soon); else all('[data-addr]').forEach(e => { e.textContent = SITE.contract; e.hidden = false; }); // shown in full, so people can compare it
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ca]'); if (!b) return;
   const tell = t => { all('[data-ca]').forEach(x => x.firstChild.nodeValue = t); clearTimeout(tell.t); tell.t = setTimeout(() => all('[data-ca]').forEach(x => x.firstChild.nodeValue = 'Copy CA'), 1600); };
