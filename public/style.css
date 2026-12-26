@@ -273,6 +273,7 @@ footer{position:relative;background:#0a0907;overflow:clip;padding-top:clamp(56px
 @media(max-width:780px){
   .night{min-height:0}
   .night nav{align-self:center;justify-content:center;gap:0 clamp(10px,3vw,26px);font-size:16px;padding-top:4px}
+  .night nav.full .minor{display:none}
   .cams{margin-right:0}.clock b{display:none}
   .hero{grid-template:auto auto auto/minmax(0,1fr);padding-bottom:22px}
   h1{grid-area:1/1;max-width:min(500px,72vw);width:100%;justify-self:center}

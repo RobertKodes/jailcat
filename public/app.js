@@ -8,7 +8,7 @@ function rng(s){ return () => (s = s * 16807 % 2147483647) / 2147483647; }
 
 /* ---------- launch details from config.js ---------- */
 const web = u => /^https:\/\//.test(u || '');
-all('[data-links]').forEach(s => { for (const [k, n] of [['x','X'],['telegram','Telegram'],['chart','Chart']]) if (web(SITE[k])){ const a = document.createElement('a'); a.href = SITE[k]; a.textContent = n; a.rel = 'noopener'; s.append(a); } });
+all('[data-links]').forEach(s => { for (const [k, n] of [['x','X'],['telegram','Telegram'],['chart','Chart']]) if (web(SITE[k])){ const a = document.createElement('a'); a.href = SITE[k]; a.textContent = n; a.rel = 'noopener'; s.append(a); s.parentNode.classList.add('full'); } }); // on a phone the page links make room for these
 all('[data-href]').forEach(a => { if (web(SITE[a.dataset.href])){ a.href = SITE[a.dataset.href]; a.hidden = false; } });
 const soon = e => { const t = document.createElement('small'); t.textContent = 'soon'; e.append(t); };
 all('[data-buy]').forEach(a => web(SITE.buy) ? a.href = SITE.buy : (a.setAttribute('role', 'link'), a.setAttribute('aria-disabled', 'true'), a.style.cursor = 'default', soon(a)));
