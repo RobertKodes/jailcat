@@ -1,6 +1,6 @@
 // Everything that changes at launch, and after it, lives here.
 const SITE = {
-  contract: '',   // $JAIL address on Base. Shows a Copy contract button once it is set.
+  contract: '0xb2000000000000000000008a87392e8650999911',   // $JAIL address on Base. Shows a Copy contract button once it is set.
   buy: '',        // https://... the $JAIL page on crimepad. Shows a Buy button once it is set.
   chart: '',      // https://... price chart (hidden while empty)
   x: '',          // https://x.com/... jailcat's own account (hidden while empty)

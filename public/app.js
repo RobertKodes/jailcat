@@ -13,10 +13,11 @@ all('[data-href]').forEach(a => { if (web(SITE[a.dataset.href])){ a.href = SITE[
 // one main action and one quiet one. before launch they lead to the cell and to crimepad, after it to the token
 const act = (label, href, alt, copy) => { const e = document.createElement(copy ? 'button' : 'a'); e.className = alt ? 'btn alt' : 'btn'; e.textContent = label; if (copy) e.dataset.ca = ''; else { e.href = href; if (web(href)) e.rel = 'noopener'; } return e; };
 all('[data-actions]').forEach(row => {
-  const hero = row.dataset.actions === 'hero', live = [web(SITE.buy) && ['Buy $JAIL', SITE.buy], SITE.contract && ['Copy contract', '', 1]].filter(Boolean), before = [hero && ['Free him', '#free'], web(SITE.crimepad) && ['crimepad on X', SITE.crimepad]].filter(Boolean);
+  const hero = row.dataset.actions === 'hero', open = web(SITE.crimepad) && ['crimepad on X', SITE.crimepad], live = SITE.contract || web(SITE.buy) ? [web(SITE.buy) && ['Buy $JAIL', SITE.buy], SITE.contract && ['Copy contract', '', 1], !web(SITE.buy) && open].filter(Boolean) : [], before = [hero && ['Free him', '#free'], open].filter(Boolean);
   (live.length ? live : before).forEach(([label, href, copy], i) => row.append(act(label, href, i > 0, copy)));
 });
-if (SITE.contract || web(SITE.buy)) $('when').textContent = 'Check that the address you use matches the one on this page.';
+if (SITE.contract || web(SITE.buy)) $('when').textContent = web(SITE.buy) ? 'Check that the address you use matches the one on this page.' : 'The buy link opens here at launch.';
+if (SITE.contract) all('[data-addr]').forEach(e => { e.textContent = SITE.contract; e.hidden = false; }); // shown in full, so people can compare it
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ca]'); if (!b) return;
   const tell = t => { b.textContent = t; clearTimeout(tell.t); tell.t = setTimeout(() => b.textContent = 'Copy contract', 1600); };

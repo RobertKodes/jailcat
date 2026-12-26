@@ -77,6 +77,7 @@ h1 img{width:560px;height:auto}
 .on span{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lit .on svg{background:var(--ink);box-shadow:0 0 0 4px var(--ink);border-radius:4px}
 .lit .btn{border-color:var(--ink)}.lit .btn.alt{color:var(--ink)}
+.addr{margin-top:-16px;font:400 var(--t1)/20px Arial,Helvetica,sans-serif;color:var(--second);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .room{position:relative;align-self:end;display:grid;justify-items:center;gap:24px}
 .subject{position:relative;width:min(30vw,42svh,400px);min-width:200px;margin-top:48px;padding:0;background:none;border:0}
 .subject>svg{width:100%;height:auto;overflow:visible;transform-origin:50% 96%}
@@ -116,8 +117,8 @@ h1 img{width:560px;height:auto}
 @keyframes drop{0%{transform:translateY(-105svh);animation-timing-function:cubic-bezier(.5,0,.9,.6)}62%{transform:none}74%{transform:scale(1.12,.86)}100%{transform:none}}
 .wall.land>:is(.lens,.halo,.beam){animation:strike .5s .6s steps(1) both}
 @keyframes strike{0%{opacity:0}30%{opacity:1}50%{opacity:0}70%,100%{opacity:1}}
-.land :is(h1,.pitch,.words .row,nav,.cams){animation:rise .4s .9s var(--ease) backwards}
-.land .pitch{animation-delay:.95s}.land .words .row{animation-delay:1s}.land :is(nav,.cams){animation-delay:1.05s}
+.land :is(h1,.pitch,.words .row,.addr,nav,.cams){animation:rise .4s .9s var(--ease) backwards}
+.land .pitch{animation-delay:.95s}.land :is(.words .row,.addr){animation-delay:1s}.land :is(nav,.cams){animation-delay:1.05s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 
 /* free jail cat: the cell, the supply and the way out. the only yellow room on the page */
@@ -246,7 +247,8 @@ footer{position:relative;background:var(--bg);overflow:clip;padding-top:var(--pa
   .pitch{order:3;margin-top:24px}
   .words .row{order:4;margin-top:24px}
   .words .row .btn{flex:1 1 0}
-  .night :is(h1,.pitch,.row){position:relative;z-index:2}
+  .addr{order:5;margin-top:12px}
+  .night :is(h1,.pitch,.row,.addr){position:relative;z-index:2}
   .s1,.s2{display:none}.s3{left:4%;top:44%;width:72px}
   .free{padding-top:96px}
   .free h2{line-height:68px;max-width:5em}
