@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jailcat",
+  "compatibility_date": "2026-12-01",
+  // Static files only: Cloudflare serves this folder as it is.
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

@@ -2,7 +2,7 @@
 // X and Telegram only show the preview card when its image has a full https:// address.
 import { cp, readFile, writeFile, rm } from 'node:fs/promises';
 
-const host = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || 'localhost:3000';
+const host = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || (process.env.WORKERS_CI ? 'jailcat.xyz' : 'localhost:3000');
 const site = (/^https?:\/\//.test(host) ? host : `${host.startsWith('localhost') ? 'http' : 'https'}://${host}`).replace(/\/+$/, '');
 
 await rm('dist', { recursive: true, force: true });
